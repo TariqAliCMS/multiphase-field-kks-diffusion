@@ -43,24 +43,18 @@ The model has two kinds of fields on a grid:
 
 Each phase contributes to a cell in proportion to
 
-```math
-\large h(\phi) = \phi^3\left(10 - 15\phi + 6\phi^2\right),
-```
+<p align="center"><img src="docs/figures/equations/eq01.png" width="358"></p>
 
 which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
 ### 2. Free energy
 
-```math
-\large F = \int_V \left[\sum_{i \lt j}\left(-\frac{\varepsilon_{ij}^2}{2}\nabla\phi_i\cdot\nabla\phi_j + w_{ij}\,\phi_i\phi_j\right) + \sum_i h(\phi_i)\, g_{\alpha(i)}\!\left(x_{\alpha(i)}\right)\right] dV
-```
+<p align="center"><img src="docs/figures/equations/eq02.png" width="792"></p>
 
 - The first part is the **interface energy** (obstacle potential). For an interface of energy σᵢⱼ and width
   parameter η:
 
-```math
-\large \varepsilon_{ij} = \frac{4}{\pi}\sqrt{\eta\,\sigma_{ij}}, \qquad w_{ij} = \frac{2\sigma_{ij}}{\eta}, \qquad \eta = \frac{\delta\,\Delta x}{2} = 3\ \text{nm}.
-```
+<p align="center"><img src="docs/figures/equations/eq03.png" width="672"></p>
 
 - The second part is the **chemical energy**: g_α = G_α / V_m is the Gibbs energy of phase α per volume
   (V_m = 4.1 × 10⁻⁵ m³/mol), evaluated at that phase's own composition x_α.
@@ -69,51 +63,37 @@ which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
 The cell composition is the weighted sum of the phase compositions, and all phases share one chemical potential μ:
 
-```math
-\large x = \sum_i h(\phi_i)\, x_{\alpha(i)}, \qquad \frac{\partial G_\alpha}{\partial x_\alpha} = \frac{\partial G_\beta}{\partial x_\beta} = \mu .
-```
+<p align="center"><img src="docs/figures/equations/eq04.png" width="502"></p>
 
 The code solves these equations in every interface cell with Newton's method. For the parabolic wells used here
 (section [Free energy](#free-energy)) the answer can also be written down directly:
 
-```math
-\large x_\alpha = x_{\min,\alpha} + \frac{\mu}{2A_\alpha}.
-```
+<p align="center"><img src="docs/figures/equations/eq05.png" width="242"></p>
 
 ### 4. Phase-field evolution equation
 
-```math
-\large \frac{\partial \phi_i}{\partial t} = -\frac{2}{N}\sum_{j\neq i} M_{ij}\left[\frac{\delta F_\text{int}}{\delta\phi_i} - \frac{\delta F_\text{int}}{\delta\phi_j} + h'(\phi_i)\,\Delta\omega_{ij}\right]
-```
+<p align="center"><img src="docs/figures/equations/eq06.png" width="576"></p>
 
 - N is the number of grains in the cell.
 - The interface part is
 
-```math
-\large \frac{\delta F_\text{int}}{\delta\phi_i} = \sum_{k\neq i}\left(\frac{\varepsilon_{ik}^2}{2}\nabla^2\phi_k + w_{ik}\,\phi_k\right).
-```
+<p align="center"><img src="docs/figures/equations/eq07.png" width="391"></p>
 
 - The chemical part is the difference in **grand potential** ω = g − μ̄ x between the two phases:
 
-```math
-\large \Delta\omega_{ij} = \left[g_{\alpha(i)}(x_{\alpha(i)}) - \bar\mu\, x_{\alpha(i)}\right] - \left[g_{\alpha(j)}(x_{\alpha(j)}) - \bar\mu\, x_{\alpha(j)}\right],
-```
+<p align="center"><img src="docs/figures/equations/eq08.png" width="639"></p>
 
   where μ̄ is the mean chemical potential of the two phases (per volume). If phase i has the lower ω, grain i grows.
 - The phase-field mobility follows from the interface mobility m (m⁴ J⁻¹ s⁻¹):
 
-```math
-\large M_{ij} = \frac{\pi^2}{16\,\eta}\, m_{ij}.
-```
+<p align="center"><img src="docs/figures/equations/eq09.png" width="202"></p>
 
   When the two phases have different compositions, m is lowered so that the interface cannot move faster than
   diffusion can bring or remove the solute it needs.
 
 ### 5. Diffusion equation (composition evolution)
 
-```math
-\large \frac{\partial x}{\partial t} = \nabla\cdot\left(\sum_i D_{\alpha(i)}\, h(\phi_i)\, \nabla x_{\alpha(i)}\right)
-```
+<p align="center"><img src="docs/figures/equations/eq10.png" width="389"></p>
 
 Solute moves down the gradient of each phase's own composition. The equation is written in flux form,
 so the total amount of solute is conserved.
@@ -123,9 +103,7 @@ so the total amount of solute is conserved.
 - Explicit Euler in time, second-order central differences in space (5-point stencil in 2D), periodic boundaries.
 - The time step is the smaller of the diffusion and phase-field limits, times a safety factor of 0.4:
 
-```math
-\large \Delta t = 0.4\,\min\left(\frac{\Delta x^2}{6D},\ \frac{\Delta x^2}{6\,M\varepsilon^2}\right) = 1.21\ \text{ms}\quad\text{(diffusion limits it)}.
-```
+<p align="center"><img src="docs/figures/equations/eq11.png" width="747"></p>
 
 ### Parameters
 
@@ -144,9 +122,7 @@ so the total amount of solute is conserved.
 
 Each phase has a parabolic well (in J/mol):
 
-```math
-\large G_\alpha(x) = A_\alpha\,(x - x_{\min,\alpha})^2 + G_{0,\alpha}
-```
+<p align="center"><img src="docs/figures/equations/eq12.png" width="390"></p>
 
 | phase | x_min | A (kJ/mol) | G₀ (kJ/mol) | G − G_amor at x₀ = 0.12 |
 |---|---|---|---|---|
@@ -182,9 +158,7 @@ The tests use their own wells, chosen so that the answers are simple:
 With these wells every analytical answer below follows from one formula, the grand potential of a parabola at
 chemical potential μ:
 
-```math
-\large \omega_\alpha(\mu) = G_{0,\alpha} - \mu\, x_{\min,\alpha} - \frac{\mu^2}{4A_\alpha}, \qquad x_\alpha(\mu) = x_{\min,\alpha} + \frac{\mu}{2A_\alpha}.
-```
+<p align="center"><img src="docs/figures/equations/eq13.png" width="709"></p>
 
 | test | what is checked | simulation vs analytical |
 |---|---|---|
@@ -210,9 +184,7 @@ forms then follows from conserving solute: the **lever rule**.
 2. Compositions: x_orth = 0.10 + μ/(2·600 000) = 0.1042, x_amor = 0.16 + μ/(2·1 000 000) = 0.1625.
 3. Lever rule for the slab width w in a box of length L with mean composition x̄:
 
-```math
-\large \frac{w}{L} = \frac{x_\text{amor} - \bar x}{x_\text{amor} - x_\text{orth}} \;\Rightarrow\; w = 167.5\ \text{cells}.
-```
+<p align="center"><img src="docs/figures/equations/eq14.png" width="478"></p>
 
 Together they give the red step.
 
@@ -240,15 +212,11 @@ does not slow the front).
 2. The orth side is already at 0.10, so nothing diffuses inside it; all diffusion happens ahead of the front.
 3. The composition ahead of the front is an error-function profile, and the front position is
 
-```math
-\large s(t) = 2\lambda\sqrt{Dt}.
-```
+<p align="center"><img src="docs/figures/equations/eq15.png" width="192"></p>
 
 4. λ follows from the supersaturation Ω:
 
-```math
-\large \Omega = \frac{x_\text{amor} - x_\infty}{x_\text{amor} - x_\text{orth}} = \frac{0.16 - 0.14}{0.16 - 0.10} = \frac{1}{3}, \qquad \lambda\sqrt{\pi}\, e^{\lambda^2}\operatorname{erfc}(\lambda) = \Omega \;\Rightarrow\; \lambda = 0.2423.
-```
+<p align="center"><img src="docs/figures/equations/eq16.png" width="973"></p>
 
 5. The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
 
@@ -272,9 +240,7 @@ must shift away from the flat-interface value (dotted line), and the shift grows
 the **Gibbs–Thomson** effect (red line). At equilibrium μ is the same everywhere, inside and outside.
 In 2D (a disc, one curvature 1/R) the condition is
 
-```math
-\large \omega_\text{orth}(\mu) - \omega_\text{amor}(\mu) = -\frac{\sigma V_m}{R},
-```
+<p align="center"><img src="docs/figures/equations/eq17.png" width="366"></p>
 
 with σ = 0.3219 J/m². Solving it for μ at each measured radius gives the red line; for R → ∞ it returns the
 flat value μ = 5071 J/mol of V1. The starting composition of each run sets how large the disc ends up.
@@ -301,9 +267,7 @@ only the grain-boundary energy, which makes the boundary shrink to reduce its le
 2. For a circle, dR/dt = −m σ / R, so R dR/dt = −m σ.
 3. The area A = πR² then falls at a constant rate:
 
-```math
-\large \frac{dA}{dt} = -2\pi\, m\, \sigma, \qquad A(t) = A_0 - 2\pi m \sigma\, t,
-```
+<p align="center"><img src="docs/figures/equations/eq18.png" width="506"></p>
 
    with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The grain vanishes at t = A₀ / (2π m σ).
 4. The simulation's m is the measured slope divided by −2πσ.
