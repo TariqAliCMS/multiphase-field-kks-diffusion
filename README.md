@@ -1,4 +1,4 @@
-# Multiphase-Field KKS Model with Composition and Diffusion
+# Multiphase-Field KKS Model with Diffusion and Phase Transformation
 
 ![solver](https://img.shields.io/badge/solver-CUDA%20C%2B%2B-76b900)
 ![precision](https://img.shields.io/badge/precision-double-blue)
@@ -22,114 +22,112 @@ Red grains are enriched in vacancies (tetra), blue grains are depleted (mono), p
 
 ## Model
 
-The model has two kinds of fields on a grid:
+Two fields live on the grid:
 
-- **Phase fields** φᵢ(**r**, t), one per grain. φᵢ = 1 inside grain i, 0 outside, and between 0 and 1
-  in the interface. Every grain belongs to one phase α(i): orth, tetra, mono or amorphous.
-  In every cell the phase fields add up to one: Σᵢ φᵢ = 1.
-- **Composition** x(**r**, t): the vacancy fraction, the only chemical variable.
+| field | meaning |
+|---|---|
+| **φᵢ(r, t)** | phase field of grain i: 1 inside the grain, 0 outside, between 0 and 1 in the interface; Σᵢ φᵢ = 1 in every cell |
+| **x(r, t)** | composition: the vacancy fraction |
+| **α(i)** | the phase grain i belongs to: orth, tetra, mono or amorphous |
 
-### Step by step: what happens in one time step
+### One time step
 
-1. **Find the grains present.** In each cell the code lists the grains with φ > 10⁻⁴ in the cell or its
-   neighbours (up to 16). Cells with only one grain are bulk and need no phase-field update.
-2. **Split the composition (KKS).** In each interface cell, x is split into one composition per phase,
-   x_α, such that all phases have the same chemical potential (equation 3).
-3. **Update the phase fields** with equation 4: interface energy plus the chemical driving force.
-4. **Update the composition** with equation 5: solute diffuses inside every phase.
-5. **Clean up.** φ is kept between 0 and 1 and rescaled so that Σᵢ φᵢ = 1.
+```mermaid
+flowchart LR
+    A(["φ, x at t"]) --> B["① find the grains<br/>in each cell"]
+    B --> C["② KKS split<br/>Newton–Raphson"]
+    C --> D["③ phase-field<br/>update"]
+    D --> E["④ diffusion<br/>update"]
+    E --> F["⑤ rescale φ<br/>so Σφ = 1"]
+    F --> G(["φ, x at t + Δt"])
+```
 
-### 1. Interpolation
+| step | what the code does | equation |
+|:-:|---|:-:|
+| ① | lists the grains with φ > 10⁻⁴ in each cell and its neighbours (up to 16); cells with one grain are bulk | |
+| ② | splits x into one composition per phase, x_α, all at the same chemical potential | (3) |
+| ③ | moves the interfaces: interface energy + chemical driving force | (4) |
+| ④ | lets solute diffuse inside every phase | (5) |
+| ⑤ | keeps φ between 0 and 1 and rescales it so that Σᵢ φᵢ = 1 | |
 
-Each phase contributes to a cell in proportion to
+### Interpolation function
 
-<p align="center"><img src="docs/figures/equations/eq01.png" width="298"></p>
+<p align="center"><img src="docs/figures/equations/eq_ac267c78.png" width="525"></p>
 
-which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
+h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends; it sets how much each phase counts in a cell.
 
-### 2. Free energy
+### Free energy functional
 
-<p align="center"><img src="docs/figures/equations/eq02.png" width="660"></p>
+<p align="center"><img src="docs/figures/equations/eq_4e4cf74a.png" width="724"></p>
 
-- The first part is the **interface energy** (obstacle potential). For an interface of energy σᵢⱼ and width
-  parameter η:
+| symbol | meaning |
+|---|---|
+| first term | interface energy (obstacle potential) |
+| second term | chemical energy of each phase at its own composition |
+| σᵢⱼ | interface energy between grains i and j (J/m²) |
+| η | interface width parameter: δ = 6 cells gives η = 3 nm |
+| g_α = G_α / V_m | Gibbs energy of phase α per volume, V_m = 4.1 × 10⁻⁵ m³/mol |
 
-<p align="center"><img src="docs/figures/equations/eq03.png" width="560"></p>
+### KKS partition, solved by Newton–Raphson
 
-- The second part is the **chemical energy**: g_α = G_α / V_m is the Gibbs energy of phase α per volume
-  (V_m = 4.1 × 10⁻⁵ m³/mol), evaluated at that phase's own composition x_α.
+Inside an interface the cell composition is shared between the phases so that every phase has the
+same chemical potential μ:
 
-### 3. KKS condition
+<p align="center"><img src="docs/figures/equations/eq_4dbf66ed.png" width="673"></p>
 
-The cell composition is the weighted sum of the phase compositions, and all phases share one chemical potential μ:
+These equations are non-linear, so in every interface cell the code solves them for the phase compositions
+**x** = (x₁, x₂, …) with a damped Newton–Raphson iteration (phase 1 is the reference):
 
-<p align="center"><img src="docs/figures/equations/eq04.png" width="418"></p>
+<p align="center"><img src="docs/figures/equations/eq_fd21146a.png" width="728"></p>
 
-**Newton–Raphson solver.** These equations are non-linear in general, so in every interface cell the code
-solves them with a damped Newton–Raphson iteration. The unknowns are the phase compositions
-**x** = (x₁, x₂, …); phase 1 is taken as the reference. The residuals are
+| solver setting | value |
+|---|---|
+| starting guess | the phase compositions of the previous time step |
+| linear solve | Gauss–Jordan with partial pivoting; each row of J scaled by its largest entry |
+| step limit | 10 % of x_α per iteration, so no composition jumps out of range |
+| convergence | max \|Δx_α\| < 10⁻⁸ (at most 500 iterations) |
+| bulk cells | no solve needed: x_α = x |
 
-<p align="center"><img src="docs/figures/equations/eq_af3e4700.png" width="284"></p>
+> [!NOTE]
+> For the parabolic wells used here the solution can be checked by hand, x_α = x_min,α + μ/(2A_α).
+> The analytical answers in [Validation](#validation) use this.
 
-<p align="center"><img src="docs/figures/equations/eq_fe3edaf7.png" width="592"></p>
+### Phase-field evolution equation
 
-and the Jacobian J = ∂R/∂**x** is
+<p align="center"><img src="docs/figures/equations/eq_5ce11a8e.png" width="618"></p>
 
-<p align="center"><img src="docs/figures/equations/eq_c475406a.png" width="563"></p>
+<p align="center"><img src="docs/figures/equations/eq_7320a119.png" width="526"></p>
 
-Each iteration:
+| symbol | meaning |
+|---|---|
+| N | number of grains present in the cell |
+| δF_int/δφ | interface part: curvature and the obstacle potential |
+| Δg_ij | **KKS driving force**: free-energy difference of the two phases at their own compositions (from the Newton–Raphson solve), minus the energy to move solute between them |
+| μ̄ | mean chemical potential of the two phases (per volume) |
+| M_ij | phase-field mobility, from the interface mobility m_ij (m⁴ J⁻¹ s⁻¹) |
 
-1. Evaluate G, ∂G/∂x and ∂²G/∂x² of every phase at the current x_α.
-2. Build R and J (each row of J is scaled by its largest entry, to keep the matrix well conditioned).
-3. Invert J (Gauss–Jordan with partial pivoting) and update
+If Δg_ij < 0, phase i is more stable and grain i grows into grain j.
 
-<p align="center"><img src="docs/figures/equations/eq_0a8e3631.png" width="360"></p>
+> [!NOTE]
+> When the two phases have different compositions, m is lowered so that the interface cannot move faster
+> than diffusion can bring or remove the solute it needs.
 
-   with each step limited to 10 % of x_α, so that no composition jumps out of range.
-4. Stop when max |Δx_α| < 10⁻⁸ (at most 500 iterations).
+### Diffusion equation
 
-The iteration starts from the phase compositions of the previous time step.
-In bulk cells (one grain only) no solve is needed: x_α = x.
+<p align="center"><img src="docs/figures/equations/eq_c27d7c0f.png" width="542"></p>
 
-For the parabolic wells used here (section [Free energy](#free-energy)) the solution can be checked by hand,
-x_α = x_min,α + μ/(2A_α); this is used for the analytical answers in [Validation](#validation).
+Solute moves down the gradient of each phase's own composition x_α (from the Newton–Raphson solve). The equation
+is written in flux form, so the total amount of solute is conserved.
 
-### 4. Phase-field evolution equation
+### Numerics
 
-<p align="center"><img src="docs/figures/equations/eq_9e25853a.png" width="475"></p>
+<p align="center"><img src="docs/figures/equations/eq_bf09d810.png" width="583"></p>
 
-- N is the number of grains in the cell.
-- The interface part is
-
-<p align="center"><img src="docs/figures/equations/eq07.png" width="326"></p>
-
-- The chemical part is the **KKS driving force** Δg: the free-energy difference between the two phases at their
-  own compositions (from the Newton–Raphson solve), minus the energy needed to move the solute between them:
-
-<p align="center"><img src="docs/figures/equations/eq_bf5d2b22.png" width="488"></p>
-
-  where μ̄ is the mean chemical potential of the two phases (per volume). If Δg_ij < 0, phase i is more stable
-  and grain i grows into grain j.
-- The phase-field mobility follows from the interface mobility m (m⁴ J⁻¹ s⁻¹):
-
-<p align="center"><img src="docs/figures/equations/eq09.png" width="168"></p>
-
-  When the two phases have different compositions, m is lowered so that the interface cannot move faster than
-  diffusion can bring or remove the solute it needs.
-
-### 5. Diffusion equation (composition evolution)
-
-<p align="center"><img src="docs/figures/equations/eq10.png" width="324"></p>
-
-Solute moves down the gradient of each phase's own composition. The equation is written in flux form,
-so the total amount of solute is conserved.
-
-### 6. Numerics
-
-- Explicit Euler in time, second-order central differences in space (5-point stencil in 2D), periodic boundaries.
-- The time step is the smaller of the diffusion and phase-field limits, times a safety factor of 0.4:
-
-<p align="center"><img src="docs/figures/equations/eq11.png" width="622"></p>
+| | |
+|---|---|
+| time | explicit Euler; Δt from (6), here set by diffusion |
+| space | second-order central differences (5-point stencil in 2D), periodic boundaries |
+| precision | double, on the GPU (CUDA C++) |
 
 ### Parameters
 
@@ -174,136 +172,133 @@ energies set in the input file (so the theory can be worked out by hand), and is
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
 In every figure **black is the simulation and red is the analytical solution**.
 
-The tests use their own wells, chosen so that the answers are simple:
+| test | what is checked | simulation vs analytical |
+|---|---|---|
+| **V1** flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
+| **V2** planar growth | growth rate when diffusion controls it | growth constant +6.5 % at 400 s, still falling |
+| **V3** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
+| **V4** curvature flow | interface mobility | −3.9 % |
+| all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
+
+**Wells used in the tests.** They are chosen so that every answer can be worked out by hand:
 
 | phase | x_min | A (kJ/mol) | G₀ (J/mol) |
 |---|---|---|---|
 | orth | 0.10 | 600 (V2: 1000) | −300 (V2: 0) |
 | amorphous | 0.16 | 1000 | 0 |
 
-For a parabolic well the composition at chemical potential μ follows directly from μ = dG/dx:
+Two results are used throughout: the composition of a parabolic phase at chemical potential μ, and the
+**common tangent** (same slope μ and same intercept) that two phases share at equilibrium:
 
-<p align="center"><img src="docs/figures/equations/eq_f1ae17a8.png" width="225"></p>
+<p align="center"><img src="docs/figures/equations/eq_8e5c1782.png" width="718"></p>
 
-and two phases are in equilibrium when they share one tangent line: the **same slope** μ and the **same intercept**
+---
 
-<p align="center"><img src="docs/figures/equations/eq_1ebbc06c.png" width="450"></p>
-
-| test | what is checked | simulation vs analytical |
-|---|---|---|
-| V1 flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
-| V2 planar growth | growth rate when diffusion controls it | growth constant +6.5 % at 400 s, still falling |
-| V3 curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
-| V4 curvature flow | interface mobility | −3.9 % |
-| all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
-
-### V1: flat interface, equilibrium
+### V1 · Flat interface at equilibrium
 
 <img align="right" src="docs/figures/validation_v1_flat_equilibrium.png" width="45%">
 
-**Setup.** An orth slab (green) between two amorphous regions (grey), quasi-1D. At the start both
-phases sit at the "wrong" compositions (grey dotted line); vacancies then diffuse and the interfaces
-move until nothing changes.
+**Setup.** An orth slab (green) between two amorphous regions (grey), quasi-1D. Both phases start at the
+"wrong" compositions (grey dotted line); vacancies diffuse and the interfaces move until nothing changes.
 
-**Theory.** Two phases in equilibrium share one chemical potential, so their compositions are where a
-single straight line touches both free-energy curves: the **common tangent**. How much of each phase
-forms then follows from conserving solute: the **lever rule**.
+**Theory.** The common tangent gives the two compositions; conserving solute (the **lever rule**) gives
+how much of each phase forms:
 
-1. Common tangent (same slope and same intercept, equation above) gives μ = 5071 J/mol.
-2. Compositions: x_orth = 0.10 + μ/(2·600 000) = 0.1042, x_amor = 0.16 + μ/(2·1 000 000) = 0.1625.
-3. Lever rule for the slab width w in a box of length L with mean composition x̄:
+<p align="center"><img src="docs/figures/equations/eq_72f01512.png" width="546"></p>
 
-<p align="center"><img src="docs/figures/equations/eq14.png" width="398"></p>
+**Result** (after 1500 s, when nothing changes any more):
 
-Together they give the red step.
-
-**Result.** After 1500 s nothing changes any more. Orth sits at x = 0.1038 (analytical 0.1042) and
-amorphous at x = 0.1623 (analytical 0.1625), and the slab is 166.0 cells wide against 167.5 from the
-lever rule (−0.9 %).
+| | simulation | analytical | difference |
+|---|---|---|---|
+| x orth | 0.1038 | 0.1042 | −4 × 10⁻⁴ |
+| x amorphous | 0.1623 | 0.1625 | −2 × 10⁻⁴ |
+| slab width | 166.0 cells | 167.5 cells | −0.9 % |
 
 <br clear="right">
 
-### V2: planar growth controlled by diffusion
+---
+
+### V2 · Planar growth controlled by diffusion
 
 <p align="center"><img src="docs/figures/validation_v2_stefan_growth.png" width="62%"></p>
 <p align="center"><em>Growth constant λ measured from the front position (black, fitted over a moving
 10-frame window) against the analytical value (red).</em></p>
 
 **Setup.** A thin orth slab grows into amorphous material that holds too few vacancies for equilibrium
-(x = 0.14, while the interface needs 0.16). The slab can only grow as fast as vacancies diffuse away
-from its front, so the growth is controlled by diffusion (the interface mobility is set high so it
-does not slow the front).
+(x∞ = 0.14, while the interface needs 0.16). The interface mobility is set high, so only diffusion
+limits the growth.
 
-**Theory.** This is the classical **Stefan problem**.
+**Theory.** This is the classical **Stefan problem**. The two wells have the same curvature and the same G₀,
+so the common tangent is at μ = 0: the interface holds 0.10 on the orth side and 0.16 on the amorphous side.
+The orth side is already at 0.10, so all diffusion happens ahead of the front, and
 
-1. The two wells have the same curvature and the same G₀, so the common tangent is at μ = 0: the interface
-   holds x = 0.10 on the orth side and x = 0.16 on the amorphous side.
-2. The orth side is already at 0.10, so nothing diffuses inside it; all diffusion happens ahead of the front.
-3. The composition ahead of the front is an error-function profile, and the front position is
+<p align="center"><img src="docs/figures/equations/eq_6e2083aa.png" width="578"></p>
 
-<p align="center"><img src="docs/figures/equations/eq15.png" width="160"></p>
+The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
 
-4. λ follows from the supersaturation Ω:
+**Result.** The measured λ starts high and falls steadily towards the analytical value:
 
-<p align="center"><img src="docs/figures/equations/eq16.png" width="811"></p>
+| time window | 50–100 s | 100–150 s | 150–190 s | 190–300 s | 300–400 s |
+|---|---|---|---|---|---|
+| λ vs analytical | +14.9 % | +11.6 % | +9.6 % | +8.2 % | **+6.5 %** |
 
-5. The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
+The excess comes from the start: the slab begins 20 nm wide (the analytical solution starts from zero
+width) with a 6 nm wide interface, and this head start fades only slowly. At the end of the run the
+simulation has not fully reached the analytical value.
 
-**Result.** The measured growth constant starts high and falls steadily towards the analytical
-value: +15 % at 50–100 s, +12 % at 100–150 s, +8 % at 190–300 s and **+6.5 % at 300–400 s**.
-The excess comes from the start: the slab begins 20 nm wide (the analytical solution starts from
-zero width) with a 6 nm wide interface, and this head start fades only slowly. At the end of the run
-the simulation has not fully reached the analytical value.
+---
 
-### V3: curved interface, Gibbs–Thomson
+### V3 · Curved interface: Gibbs–Thomson
 
 <img align="right" src="docs/figures/validation_v3_gibbs_thomson.png" width="45%">
 
-**Setup.** One orth **disc** in the middle of a closed box of **amorphous matrix**. The run continues
-until the disc stops growing or shrinking: equilibrium. Four runs with different amounts of solute give
-four disc radii (17, 24, 30 and 38 nm).
+**Setup.** One orth **disc** in the middle of a closed box of **amorphous matrix**, run until the disc
+stops growing or shrinking. Four runs with different amounts of solute give four radii (17–38 nm).
 
-**Theory.** A curved interface pushes on the phase inside it (like the pressure inside a bubble), so a
-small disc is less stable than a flat interface. To keep it in equilibrium the chemical potential μ
-must shift away from the flat-interface value (dotted line), and the shift grows as 1/R:
-the **Gibbs–Thomson** effect (red line). At equilibrium μ is the same everywhere, inside and outside.
-In 2D (a disc, one curvature 1/R) the tangent lines of the two phases no longer share an intercept; they are
-shifted by the curvature term:
+**Theory.** A curved interface pushes on the phase inside it (like the pressure inside a bubble). At
+equilibrium μ is the same everywhere, but the two tangent lines no longer share an intercept: they are
+shifted by the curvature term (2D disc, one curvature 1/R, σ = 0.3219 J/m²):
 
 <p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="572"></p>
 
-with σ = 0.3219 J/m². Solving it for μ at each measured radius gives the red line; for R → ∞ it returns the
-flat value μ = 5071 J/mol of V1. The starting composition of each run sets how large the disc ends up.
+Solving it for μ at each radius gives the red line; for R → ∞ it returns the flat value of V1.
+**Filled circles:** μ from the amorphous matrix far from the disc. **Open squares:** μ from the disc centre.
 
-**What the points are.** The simulation stores compositions, and each phase's composition gives μ
-directly (μ = dG/dx of its free-energy curve). **Filled circles:** μ from the amorphous matrix far from
-the disc. **Open squares:** μ from the centre of the orth disc.
+**Result.** The disc and the matrix give the same μ (to 1 J/mol), as equilibrium requires:
 
-**Result.** All four radii lie on the Gibbs–Thomson line, within 0.9–2.3 % of the shift. The disc and
-the matrix give the same μ (to 1 J/mol), as equilibrium requires.
+| R (nm) | μ simulation (J/mol) | μ analytical (J/mol) | error, % of the shift |
+|---|---|---|---|
+| 17.1 | −7614 | −7725 | −0.9 |
+| 24.0 | −3934 | −4115 | −2.0 |
+| 30.3 | −2126 | −2254 | −1.8 |
+| 38.0 | −648 | −782 | −2.3 |
 
 <br clear="right">
 
-### V4: curvature flow
+---
+
+### V4 · Curvature flow
 
 <img align="right" src="docs/figures/validation_v4_curvature_shrinkage.png" width="45%">
 
-**Setup.** A round orth grain inside another orth grain: no chemistry and no composition difference,
-only the grain-boundary energy, which makes the boundary shrink to reduce its length.
+**Setup.** A round orth grain inside another orth grain: no chemistry, only the grain-boundary energy,
+which makes the boundary shrink.
 
-**Theory.**
+**Theory.** The boundary moves with velocity v = mσκ (κ = 1/R). For a circle this makes the area fall at
+a constant rate:
 
-1. The boundary moves inward with velocity v = m σ κ, where κ = 1/R is the curvature.
-2. For a circle, dR/dt = −m σ / R, so R dR/dt = −m σ.
-3. The area A = πR² then falls at a constant rate:
+<p align="center"><img src="docs/figures/equations/eq_9f65a0a1.png" width="585"></p>
 
-<p align="center"><img src="docs/figures/equations/eq18.png" width="422"></p>
+with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The simulation's m is the measured slope divided by −2πσ.
 
-   with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The grain vanishes at t = A₀ / (2π m σ).
-4. The simulation's m is the measured slope divided by −2πσ.
+**Result.**
 
-**Result.** The area falls on a straight line as predicted; the measured mobility is 3.9 % below the
-input value (the interface is 6 cells wide on a grain of radius 40 cells).
+| | simulation | input | difference |
+|---|---|---|---|
+| mobility m (m⁴/J s) | 9.61 × 10⁻¹⁸ | 1.00 × 10⁻¹⁷ | −3.9 % |
+
+The area falls on a straight line as predicted; the small deficit comes from the 6-cell interface on a
+grain of radius 40 cells.
 
 <br clear="right">
 
