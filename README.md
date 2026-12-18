@@ -22,29 +22,114 @@ Red grains are enriched in vacancies (tetra), blue grains are depleted (mono), p
 
 ## Model
 
+The model has two kinds of fields on a grid:
+
+- **Phase fields** φᵢ(**r**, t), one per grain. φᵢ = 1 inside grain i, 0 outside, and between 0 and 1
+  in the interface. Every grain belongs to one phase α(i): orth, tetra, mono or amorphous.
+  In every cell the phase fields add up to one: Σᵢ φᵢ = 1.
+- **Composition** x(**r**, t): the vacancy fraction, the only chemical variable.
+
+### Step by step: what happens in one time step
+
+1. **Find the grains present.** In each cell the code lists the grains with φ > 10⁻⁴ in the cell or its
+   neighbours (up to 16). Cells with only one grain are bulk and need no phase-field update.
+2. **Split the composition (KKS).** In each interface cell, x is split into one composition per phase,
+   x_α, such that all phases have the same chemical potential (equation 3).
+3. **Update the phase fields** with equation 4: interface energy plus the chemical driving force.
+4. **Update the composition** with equation 5: solute diffuses inside every phase.
+5. **Clean up.** φ is kept between 0 and 1 and rescaled so that Σᵢ φᵢ = 1.
+
+### 1. Interpolation
+
+Each phase contributes to a cell in proportion to
+
+$$h(\phi) = \phi^3\left(10 - 15\phi + 6\phi^2\right),$$
+
+which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
+
+### 2. Free energy
+
+$$F = \int_V \left[\sum_{i<j}\left(-\frac{\varepsilon_{ij}^2}{2}\nabla\phi_i\cdot\nabla\phi_j + w_{ij}\,\phi_i\phi_j\right) + \sum_i h(\phi_i)\, g_{\alpha(i)}\!\left(x_{\alpha(i)}\right)\right] dV$$
+
+- The first part is the **interface energy** (obstacle potential). For an interface of energy σᵢⱼ and width
+  parameter η:
+
+$$\varepsilon_{ij} = \frac{4}{\pi}\sqrt{\eta\,\sigma_{ij}}, \qquad w_{ij} = \frac{2\sigma_{ij}}{\eta}, \qquad \eta = \frac{\delta\,\Delta x}{2} = 3\ \text{nm}.$$
+
+- The second part is the **chemical energy**: g_α = G_α / V_m is the Gibbs energy of phase α per volume
+  (V_m = 4.1 × 10⁻⁵ m³/mol), evaluated at that phase's own composition x_α.
+
+### 3. KKS condition
+
+The cell composition is the weighted sum of the phase compositions, and all phases share one chemical potential μ:
+
+$$x = \sum_i h(\phi_i)\, x_{\alpha(i)}, \qquad \frac{\partial G_\alpha}{\partial x_\alpha} = \frac{\partial G_\beta}{\partial x_\beta} = \mu .$$
+
+The code solves these equations in every interface cell with Newton's method. For the parabolic wells used here
+(section [Free energy](#free-energy)) the answer can also be written down directly:
+
+$$x_\alpha = x_{\min,\alpha} + \frac{\mu}{2A_\alpha}.$$
+
+### 4. Phase-field evolution equation
+
+$$\frac{\partial \phi_i}{\partial t} = -\frac{2}{N}\sum_{j\neq i} M_{ij}\left[\frac{\delta F_\text{int}}{\delta\phi_i} - \frac{\delta F_\text{int}}{\delta\phi_j} + h'(\phi_i)\,\Delta\omega_{ij}\right]$$
+
+- N is the number of grains in the cell.
+- The interface part is
+
+$$\frac{\delta F_\text{int}}{\delta\phi_i} = \sum_{k\neq i}\left(\frac{\varepsilon_{ik}^2}{2}\nabla^2\phi_k + w_{ik}\,\phi_k\right).$$
+
+- The chemical part is the difference in **grand potential** ω = g − μ̄ x between the two phases:
+
+$$\Delta\omega_{ij} = \left[g_{\alpha(i)}(x_{\alpha(i)}) - \bar\mu\, x_{\alpha(i)}\right] - \left[g_{\alpha(j)}(x_{\alpha(j)}) - \bar\mu\, x_{\alpha(j)}\right],$$
+
+  where μ̄ is the mean chemical potential of the two phases (per volume). If phase i has the lower ω, grain i grows.
+- The phase-field mobility follows from the interface mobility m (m⁴ J⁻¹ s⁻¹):
+
+$$M_{ij} = \frac{\pi^2}{16\,\eta}\, m_{ij}.$$
+
+  When the two phases have different compositions, m is lowered so that the interface cannot move faster than
+  diffusion can bring or remove the solute it needs.
+
+### 5. Diffusion equation (composition evolution)
+
+$$\frac{\partial x}{\partial t} = \nabla\cdot\left(\sum_i D_{\alpha(i)}\, h(\phi_i)\, \nabla x_{\alpha(i)}\right)$$
+
+Solute moves down the gradient of each phase's own composition. The equation is written in flux form,
+so the total amount of solute is conserved.
+
+### 6. Numerics
+
+- Explicit Euler in time, second-order central differences in space (5-point stencil in 2D), periodic boundaries.
+- The time step is the smaller of the diffusion and phase-field limits, times a safety factor of 0.4:
+
+$$\Delta t = 0.4\,\min\left(\frac{\Delta x^2}{6D},\ \frac{\Delta x^2}{6\,M\varepsilon^2}\right) = 1.21\ \text{ms}\quad\text{(diffusion limits it)}.$$
+
+### Parameters
+
 | | |
 |---|---|
-| phase field | multiphase field, obstacle potential, one order parameter per grain |
-| chemistry | Kim–Kim–Suzuki (KKS): equal diffusion potential across every interface |
-| solver | explicit finite differences on the GPU, CUDA C++, double precision |
-| domain | 256 × 256 cells, dx = 1 nm, periodic, T = 700 K |
-| interface | width 6 cells; σ = 0.40 (mono), 0.32 (orth), 0.31 (tetra) J/m² against amorphous, 0.635 J/m² crystal–crystal |
-| mobility | 1 × 10⁻¹⁷ m⁴/(J s) crystal–amorphous, 3.3 × 10⁻¹⁹ crystal–crystal |
-| diffusion | D = 5.5 × 10⁻¹⁷ m²/s |
+| domain | 256 × 256 cells, Δx = 1 nm, periodic, T = 700 K |
+| interface | δ = 6 cells (η = 3 nm); σ = 0.40 (mono), 0.32 (orth), 0.31 (tetra) J/m² against amorphous, 0.635 J/m² crystal–crystal |
+| mobility | m = 1 × 10⁻¹⁷ m⁴/(J s) crystal–amorphous, 3.3 × 10⁻¹⁹ crystal–crystal |
+| diffusion | D = 5.5 × 10⁻¹⁷ m²/s in every phase |
+| start | amorphous matrix at x₀ = 0.12; each nucleus starts at its own x_min |
 | stop | the run ends when less than 0.1 % of the area is amorphous |
 
 ### Free energy
 
 <img align="right" src="docs/figures/free_energy_all_phases.png" width="45%">
 
-Each phase has a parabolic well, G = A (x − x_min)² + G₀:
+Each phase has a parabolic well (in J/mol):
 
-| phase | x_min | A (kJ/mol) | G − G_amor at x₀ = 0.12 |
-|---|---|---|---|
-| mono | 0.05 | 600 | −6.06 kJ/mol |
-| orth | 0.10 | 600 | −6.26 kJ/mol |
-| tetra | 0.17 | 600 | −4.50 kJ/mol |
-| amorphous | 0.12 | 1000 | 0 |
+$$G_\alpha(x) = A_\alpha\,(x - x_{\min,\alpha})^2 + G_{0,\alpha}$$
+
+| phase | x_min | A (kJ/mol) | G₀ (kJ/mol) | G − G_amor at x₀ = 0.12 |
+|---|---|---|---|---|
+| mono | 0.05 | 600 | −9.0 | −6.06 kJ/mol |
+| orth | 0.10 | 600 | −6.5 | −6.26 kJ/mol |
+| tetra | 0.17 | 600 | −6.0 | −4.50 kJ/mol |
+| amorphous | 0.12 | 1000 | 0 | 0 |
 
 - The amorphous curve lies **above every crystal curve at every composition** (the smallest gap is
   1.65 kJ/mol). The amorphous phase is never stable, so crystallisation always runs to completion.
@@ -62,6 +147,18 @@ from theory. Each test uses one crystal (orth) and the amorphous phase, 2D, with
 energies set in the input file (so the theory can be worked out by hand), and is run until it reaches
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
 In every figure **black is the simulation and red is the analytical solution**.
+
+The tests use their own wells, chosen so that the answers are simple:
+
+| phase | x_min | A (kJ/mol) | G₀ (J/mol) |
+|---|---|---|---|
+| orth | 0.10 | 600 (V2: 1000) | −300 (V2: 0) |
+| amorphous | 0.16 | 1000 | 0 |
+
+With these wells every analytical answer below follows from one formula, the grand potential of a parabola at
+chemical potential μ:
+
+$$\omega_\alpha(\mu) = G_{0,\alpha} - \mu\, x_{\min,\alpha} - \frac{\mu^2}{4A_\alpha}, \qquad x_\alpha(\mu) = x_{\min,\alpha} + \frac{\mu}{2A_\alpha}.$$
 
 | test | what is checked | simulation vs analytical |
 |---|---|---|
@@ -81,8 +178,15 @@ move until nothing changes.
 
 **Theory.** Two phases in equilibrium share one chemical potential, so their compositions are where a
 single straight line touches both free-energy curves: the **common tangent**. How much of each phase
-forms then follows from conserving solute: the **lever rule**. Together they give the red step:
-orth at x = 0.1042, amorphous at x = 0.1625, and the slab width.
+forms then follows from conserving solute: the **lever rule**.
+
+1. Common tangent = equal grand potential: ω_orth(μ) = ω_amor(μ) gives μ = 5071 J/mol.
+2. Compositions: x_orth = 0.10 + μ/(2·600 000) = 0.1042, x_amor = 0.16 + μ/(2·1 000 000) = 0.1625.
+3. Lever rule for the slab width w in a box of length L with mean composition x̄:
+
+$$\frac{w}{L} = \frac{x_\text{amor} - \bar x}{x_\text{amor} - x_\text{orth}} \;\Rightarrow\; w = 167.5\ \text{cells}.$$
+
+Together they give the red step.
 
 **Result.** After 1500 s nothing changes any more. Orth sits at x = 0.1038 (analytical 0.1042) and
 amorphous at x = 0.1623 (analytical 0.1625), and the slab is 166.0 cells wide against 167.5 from the
@@ -101,9 +205,20 @@ lever rule (−0.9 %).
 from its front, so the growth is controlled by diffusion (the interface mobility is set high so it
 does not slow the front).
 
-**Theory.** This is the classical **Stefan problem**. The front moves as s = 2λ√(Dt): its distance
-grows with the square root of time, and the growth constant λ = 0.2423 follows from the
-supersaturation. The composition ahead of the front is an error-function (erfc) profile.
+**Theory.** This is the classical **Stefan problem**.
+
+1. The two wells have the same curvature and the same G₀, so the common tangent is at μ = 0: the interface
+   holds x = 0.10 on the orth side and x = 0.16 on the amorphous side.
+2. The orth side is already at 0.10, so nothing diffuses inside it; all diffusion happens ahead of the front.
+3. The composition ahead of the front is an error-function profile, and the front position is
+
+$$s(t) = 2\lambda\sqrt{Dt}.$$
+
+4. λ follows from the supersaturation Ω:
+
+$$\Omega = \frac{x_\text{amor} - x_\infty}{x_\text{amor} - x_\text{orth}} = \frac{0.16 - 0.14}{0.16 - 0.10} = \frac{1}{3}, \qquad \lambda\sqrt{\pi}\, e^{\lambda^2}\operatorname{erfc}(\lambda) = \Omega \;\Rightarrow\; \lambda = 0.2423.$$
+
+5. The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
 
 **Result.** The measured growth constant starts high and falls steadily towards the analytical
 value: +15 % at 50–100 s, +12 % at 100–150 s, +8 % at 190–300 s and **+6.5 % at 300–400 s**.
@@ -123,6 +238,12 @@ four disc radii (17, 24, 30 and 38 nm).
 small disc is less stable than a flat interface. To keep it in equilibrium the chemical potential μ
 must shift away from the flat-interface value (dotted line), and the shift grows as 1/R:
 the **Gibbs–Thomson** effect (red line). At equilibrium μ is the same everywhere, inside and outside.
+In 2D (a disc, one curvature 1/R) the condition is
+
+$$\omega_\text{orth}(\mu) - \omega_\text{amor}(\mu) = -\frac{\sigma V_m}{R},$$
+
+with σ = 0.3219 J/m². Solving it for μ at each measured radius gives the red line; for R → ∞ it returns the
+flat value μ = 5071 J/mol of V1. The starting composition of each run sets how large the disc ends up.
 
 **What the points are.** The simulation stores compositions, and each phase's composition gives μ
 directly (μ = dG/dx of its free-energy curve). **Filled circles:** μ from the amorphous matrix far from
@@ -140,8 +261,16 @@ the matrix give the same μ (to 1 J/mol), as equilibrium requires.
 **Setup.** A round orth grain inside another orth grain: no chemistry and no composition difference,
 only the grain-boundary energy, which makes the boundary shrink to reduce its length.
 
-**Theory.** The boundary moves with velocity = mobility × energy × curvature, so the grain area falls
-at a constant rate, dA/dt = −2π m σ, and the grain vanishes in a finite time.
+**Theory.**
+
+1. The boundary moves inward with velocity v = m σ κ, where κ = 1/R is the curvature.
+2. For a circle, dR/dt = −m σ / R, so R dR/dt = −m σ.
+3. The area A = πR² then falls at a constant rate:
+
+$$\frac{dA}{dt} = -2\pi\, m\, \sigma, \qquad A(t) = A_0 - 2\pi m \sigma\, t,$$
+
+   with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The grain vanishes at t = A₀ / (2π m σ).
+4. The simulation's m is the measured slope divided by −2πσ.
 
 **Result.** The area falls on a straight line as predicted; the measured mobility is 3.9 % below the
 input value (the interface is 6 cells wide on a grain of radius 40 cells).
@@ -157,6 +286,10 @@ input value (the interface is 6 cells wide on a grain of radius 40 cells).
 | **50 grains** | **49 (R = 5 nm)** | **32 s** | **10.6 s** | **orth 66 %, tetra 25 %, mono 10 %** |
 
 In every run the box-average composition stays constant to five digits, and x stays between 0.038 and 0.185.
+
+**How each run starts.** The amorphous matrix is at x₀ = 0.12. Each nucleus is a disc placed by hand (Steps 1 and 2)
+or at random without overlap (Step 3), and starts at its own preferred composition x_min. The run then
+follows equations 3–5 with no further input until the amorphous phase is gone.
 
 ### Step 1: one tetra grain
 
