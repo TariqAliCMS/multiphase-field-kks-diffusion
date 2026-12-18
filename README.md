@@ -43,18 +43,18 @@ The model has two kinds of fields on a grid:
 
 Each phase contributes to a cell in proportion to
 
-<p align="center"><img src="docs/figures/equations/eq01.png" width="358"></p>
+<p align="center"><img src="docs/figures/equations/eq01.png" width="298"></p>
 
 which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
 ### 2. Free energy
 
-<p align="center"><img src="docs/figures/equations/eq02.png" width="792"></p>
+<p align="center"><img src="docs/figures/equations/eq02.png" width="660"></p>
 
 - The first part is the **interface energy** (obstacle potential). For an interface of energy σᵢⱼ and width
   parameter η:
 
-<p align="center"><img src="docs/figures/equations/eq03.png" width="672"></p>
+<p align="center"><img src="docs/figures/equations/eq03.png" width="560"></p>
 
 - The second part is the **chemical energy**: g_α = G_α / V_m is the Gibbs energy of phase α per volume
   (V_m = 4.1 × 10⁻⁵ m³/mol), evaluated at that phase's own composition x_α.
@@ -63,19 +63,19 @@ which goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
 The cell composition is the weighted sum of the phase compositions, and all phases share one chemical potential μ:
 
-<p align="center"><img src="docs/figures/equations/eq04.png" width="502"></p>
+<p align="center"><img src="docs/figures/equations/eq04.png" width="418"></p>
 
 **Newton–Raphson solver.** These equations are non-linear in general, so in every interface cell the code
 solves them with a damped Newton–Raphson iteration. The unknowns are the phase compositions
 **x** = (x₁, x₂, …); phase 1 is taken as the reference. The residuals are
 
-<p align="center"><img src="docs/figures/equations/eq_af3e4700.png" width="341"></p>
+<p align="center"><img src="docs/figures/equations/eq_af3e4700.png" width="284"></p>
 
-<p align="center"><img src="docs/figures/equations/eq_fe3edaf7.png" width="710"></p>
+<p align="center"><img src="docs/figures/equations/eq_fe3edaf7.png" width="592"></p>
 
 and the Jacobian J = ∂R/∂**x** is
 
-<p align="center"><img src="docs/figures/equations/eq_c475406a.png" width="676"></p>
+<p align="center"><img src="docs/figures/equations/eq_c475406a.png" width="563"></p>
 
 Each iteration:
 
@@ -83,7 +83,7 @@ Each iteration:
 2. Build R and J (each row of J is scaled by its largest entry, to keep the matrix well conditioned).
 3. Invert J (Gauss–Jordan with partial pivoting) and update
 
-<p align="center"><img src="docs/figures/equations/eq_0a8e3631.png" width="432"></p>
+<p align="center"><img src="docs/figures/equations/eq_0a8e3631.png" width="360"></p>
 
    with each step limited to 10 % of x_α, so that no composition jumps out of range.
 4. Stop when max |Δx_α| < 10⁻⁸ (at most 500 iterations).
@@ -96,30 +96,30 @@ x_α = x_min,α + μ/(2A_α); this is used for the analytical answers in [Valida
 
 ### 4. Phase-field evolution equation
 
-<p align="center"><img src="docs/figures/equations/eq_9e25853a.png" width="570"></p>
+<p align="center"><img src="docs/figures/equations/eq_9e25853a.png" width="475"></p>
 
 - N is the number of grains in the cell.
 - The interface part is
 
-<p align="center"><img src="docs/figures/equations/eq07.png" width="391"></p>
+<p align="center"><img src="docs/figures/equations/eq07.png" width="326"></p>
 
 - The chemical part is the **KKS driving force** Δg: the free-energy difference between the two phases at their
   own compositions (from the Newton–Raphson solve), minus the energy needed to move the solute between them:
 
-<p align="center"><img src="docs/figures/equations/eq_bf5d2b22.png" width="586"></p>
+<p align="center"><img src="docs/figures/equations/eq_bf5d2b22.png" width="488"></p>
 
   where μ̄ is the mean chemical potential of the two phases (per volume). If Δg_ij < 0, phase i is more stable
   and grain i grows into grain j.
 - The phase-field mobility follows from the interface mobility m (m⁴ J⁻¹ s⁻¹):
 
-<p align="center"><img src="docs/figures/equations/eq09.png" width="202"></p>
+<p align="center"><img src="docs/figures/equations/eq09.png" width="168"></p>
 
   When the two phases have different compositions, m is lowered so that the interface cannot move faster than
   diffusion can bring or remove the solute it needs.
 
 ### 5. Diffusion equation (composition evolution)
 
-<p align="center"><img src="docs/figures/equations/eq10.png" width="389"></p>
+<p align="center"><img src="docs/figures/equations/eq10.png" width="324"></p>
 
 Solute moves down the gradient of each phase's own composition. The equation is written in flux form,
 so the total amount of solute is conserved.
@@ -129,7 +129,7 @@ so the total amount of solute is conserved.
 - Explicit Euler in time, second-order central differences in space (5-point stencil in 2D), periodic boundaries.
 - The time step is the smaller of the diffusion and phase-field limits, times a safety factor of 0.4:
 
-<p align="center"><img src="docs/figures/equations/eq11.png" width="747"></p>
+<p align="center"><img src="docs/figures/equations/eq11.png" width="622"></p>
 
 ### Parameters
 
@@ -148,7 +148,7 @@ so the total amount of solute is conserved.
 
 Each phase has a parabolic well (in J/mol):
 
-<p align="center"><img src="docs/figures/equations/eq12.png" width="390"></p>
+<p align="center"><img src="docs/figures/equations/eq12.png" width="325"></p>
 
 | phase | x_min | A (kJ/mol) | G₀ (kJ/mol) | G − G_amor at x₀ = 0.12 |
 |---|---|---|---|---|
@@ -183,11 +183,11 @@ The tests use their own wells, chosen so that the answers are simple:
 
 For a parabolic well the composition at chemical potential μ follows directly from μ = dG/dx:
 
-<p align="center"><img src="docs/figures/equations/eq_f1ae17a8.png" width="270"></p>
+<p align="center"><img src="docs/figures/equations/eq_f1ae17a8.png" width="225"></p>
 
 and two phases are in equilibrium when they share one tangent line: the **same slope** μ and the **same intercept**
 
-<p align="center"><img src="docs/figures/equations/eq_1ebbc06c.png" width="540"></p>
+<p align="center"><img src="docs/figures/equations/eq_1ebbc06c.png" width="450"></p>
 
 | test | what is checked | simulation vs analytical |
 |---|---|---|
@@ -213,7 +213,7 @@ forms then follows from conserving solute: the **lever rule**.
 2. Compositions: x_orth = 0.10 + μ/(2·600 000) = 0.1042, x_amor = 0.16 + μ/(2·1 000 000) = 0.1625.
 3. Lever rule for the slab width w in a box of length L with mean composition x̄:
 
-<p align="center"><img src="docs/figures/equations/eq14.png" width="478"></p>
+<p align="center"><img src="docs/figures/equations/eq14.png" width="398"></p>
 
 Together they give the red step.
 
@@ -241,11 +241,11 @@ does not slow the front).
 2. The orth side is already at 0.10, so nothing diffuses inside it; all diffusion happens ahead of the front.
 3. The composition ahead of the front is an error-function profile, and the front position is
 
-<p align="center"><img src="docs/figures/equations/eq15.png" width="192"></p>
+<p align="center"><img src="docs/figures/equations/eq15.png" width="160"></p>
 
 4. λ follows from the supersaturation Ω:
 
-<p align="center"><img src="docs/figures/equations/eq16.png" width="973"></p>
+<p align="center"><img src="docs/figures/equations/eq16.png" width="811"></p>
 
 5. The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
 
@@ -270,7 +270,7 @@ the **Gibbs–Thomson** effect (red line). At equilibrium μ is the same everywh
 In 2D (a disc, one curvature 1/R) the tangent lines of the two phases no longer share an intercept; they are
 shifted by the curvature term:
 
-<p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="687"></p>
+<p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="572"></p>
 
 with σ = 0.3219 J/m². Solving it for μ at each measured radius gives the red line; for R → ∞ it returns the
 flat value μ = 5071 J/mol of V1. The starting composition of each run sets how large the disc ends up.
@@ -297,7 +297,7 @@ only the grain-boundary energy, which makes the boundary shrink to reduce its le
 2. For a circle, dR/dt = −m σ / R, so R dR/dt = −m σ.
 3. The area A = πR² then falls at a constant rate:
 
-<p align="center"><img src="docs/figures/equations/eq18.png" width="506"></p>
+<p align="center"><img src="docs/figures/equations/eq18.png" width="422"></p>
 
    with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The grain vanishes at t = A₀ / (2π m σ).
 4. The simulation's m is the measured slope divided by −2πσ.
