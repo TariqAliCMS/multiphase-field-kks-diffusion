@@ -1,0 +1,272 @@
+Directory ready: 1d_data
+Directory ready: 2d_data
+Directory ready: 3d_data
+Input  file: input_params.dat
+Output file: output_params.dat
+parabolic free energy  A_p (x - xm_p)^2 + G0_p, phases vapor,orth,tetra,mono,amor,TiN:
+  phase 0  A 1.0000e+06  xm 0.1200  G0 0.0000e+00
+  phase 1  A 6.0000e+05  xm 0.1000  G0 -6.5000e+03
+  phase 2  A 6.0000e+05  xm 0.1700  G0 -6.0000e+03
+  phase 3  A 6.0000e+05  xm 0.0500  G0 -9.0000e+03
+  phase 4  A 1.0000e+06  xm 0.1200  G0 0.0000e+00
+  phase 5  A 1.0000e+06  xm 0.1200  G0 0.0000e+00
+nx = 256
+ny = 256
+nz = 1
+dX = 1.000000e-09
+dY = 1.000000e-09
+dZ = 1.000000e-09
+Output frequency = 825
+num_steps = 247500
+Vm     =  4.100000e-05 4.100000e-05 4.100000e-05 4.100000e-05
+T0      = 7.000000e+02
+Diff      = 5.500000e-17 5.500000e-17 5.500000e-17 5.500000e-17
+Comp_init  = 1.200000e-01
+GB mobility (mono/amor orth/amor tetra/amor mono/orth mono/tetra orth/tetra orth-orth tetra-tetra mono-mono) = 1.000000e-17 1.000000e-17 1.000000e-17 3.330000e-19 3.330000e-19 3.330000e-19 3.330000e-19 3.330000e-19 3.330000e-19
+Time factor = 0.400000
+GB energies (mono/amor orth/amor tetra/amor mono/orth mono/tetra orth/tetra orth-orth tetra-tetra mono-mono) = 0.400000 0.321900 0.312500 0.635000 0.635000 0.635000 0.635000 0.635000 0.635000
+intf_points= 6.000000
+pss = 0.000100
+rest_count = 20
+Active device: 0
+Grid  Dimensions: (16, 16, 1)
+Block Dimensions: (16, 16, 1)
+
+Sigma matrix built (6x6, phase_id 0=vapor 1=orth 2=tetra 3=mono 4=amor 5=TiN):
+          Vapor     Orth      Tetra     Mono      Amor      TiN
+Vapor     0.0000   0.0000   0.0000   0.0000   0.0000   0.0000 
+Orth      0.0000   0.6350   0.6350   0.6350   0.3219   0.0000 
+Tetra     0.0000   0.6350   0.6350   0.6350   0.3125   0.0000 
+Mono      0.0000   0.6350   0.6350   0.6350   0.4000   0.0000 
+Amor      0.0000   0.3219   0.3125   0.4000   0.0000   0.0000 
+TiN       0.0000   0.0000   0.0000   0.0000   0.0000   0.0000 
+
+Emob matrix (kinetic coefficients):
+          Vapor     Ortho     Tetra     Mono      Amor      TiN
+Vapor    0.000e+00  0.000e+00  0.000e+00  0.000e+00  0.000e+00  0.000e+00 
+Ortho    0.000e+00  3.330e-19  3.330e-19  3.330e-19  1.000e-17  0.000e+00 
+Tetra    0.000e+00  3.330e-19  3.330e-19  3.330e-19  1.000e-17  0.000e+00 
+Mono     0.000e+00  3.330e-19  3.330e-19  3.330e-19  1.000e-17  0.000e+00 
+Amor     0.000e+00  1.000e-17  1.000e-17  1.000e-17  1.000e-17  0.000e+00 
+TiN      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0.000e+00  0.000e+00 
+delta=3.000000e-09	www=2.666667e+08	cep=4.410631e-05	emm=2.056168e-09	del_t=1.212121e-03
+
+===== GPU MEMORY REPORT =====
+Total memory : 32193.88 MB
+Free memory  : 31662.62 MB
+Used memory  : 531.25 MB
+================================
+
+Init_Conf (BULK): periodic box, grains 0..1 = nuclei, 2 = amorphous matrix; file grain ids used as-is
+Init_Conf: reading from nuclei_list.dat
+  np=3  grains: 0=vapor  1..1=nuclei  2=amor  -1=substrate  -1=cap  (random 1 of 116 file nuclei kept, rest -> amor)
+  Z layout: sub z=0..-1 | film z=0..0 | cap z=1..0 | vap z=1..0
+  Read 65536 cell entries (expected 65536)
+  Dropped-nucleus cells turned amor: 0
+  Grain counts: vapor=0 orth=1 tetra=0 mono=1 amor=1 TiN=0
+  Crystalline cells: 1257 / 65536  (1.9%)
+step=0  sim_time=0.000000e+00  cpu_time=0.009915
+amorphous fraction = 0.961639
+step=825  sim_time=1.000000e+00  cpu_time=0.857548
+amorphous fraction = 0.956696
+step=1650  sim_time=2.000000e+00  cpu_time=1.701545
+amorphous fraction = 0.950836
+step=2475  sim_time=3.000000e+00  cpu_time=2.546016
+amorphous fraction = 0.944183
+step=3300  sim_time=4.000000e+00  cpu_time=3.390776
+amorphous fraction = 0.937592
+step=4125  sim_time=5.000000e+00  cpu_time=4.236186
+amorphous fraction = 0.930267
+step=4950  sim_time=6.000000e+00  cpu_time=5.081484
+amorphous fraction = 0.923065
+step=5775  sim_time=7.000000e+00  cpu_time=5.927843
+amorphous fraction = 0.914948
+step=6600  sim_time=8.000000e+00  cpu_time=6.777675
+amorphous fraction = 0.907379
+step=7425  sim_time=9.000000e+00  cpu_time=7.629908
+amorphous fraction = 0.898499
+step=8250  sim_time=1.000000e+01  cpu_time=8.483425
+amorphous fraction = 0.889801
+step=9075  sim_time=1.100000e+01  cpu_time=9.337140
+amorphous fraction = 0.881241
+step=9900  sim_time=1.200000e+01  cpu_time=10.190932
+amorphous fraction = 0.871552
+step=10725  sim_time=1.300000e+01  cpu_time=11.044607
+amorphous fraction = 0.861938
+step=11550  sim_time=1.400000e+01  cpu_time=11.897999
+amorphous fraction = 0.851990
+step=12375  sim_time=1.500000e+01  cpu_time=12.751940
+amorphous fraction = 0.841721
+step=13200  sim_time=1.600000e+01  cpu_time=13.604736
+amorphous fraction = 0.831116
+step=14025  sim_time=1.700000e+01  cpu_time=14.456682
+amorphous fraction = 0.820099
+step=14850  sim_time=1.800000e+01  cpu_time=15.308649
+amorphous fraction = 0.809052
+step=15675  sim_time=1.900000e+01  cpu_time=16.161106
+amorphous fraction = 0.797379
+step=16500  sim_time=2.000000e+01  cpu_time=17.013375
+amorphous fraction = 0.785172
+step=17325  sim_time=2.100000e+01  cpu_time=17.865780
+amorphous fraction = 0.773132
+step=18150  sim_time=2.200000e+01  cpu_time=18.718218
+amorphous fraction = 0.761398
+step=18975  sim_time=2.300000e+01  cpu_time=19.570156
+amorphous fraction = 0.749542
+step=19800  sim_time=2.400000e+01  cpu_time=20.422788
+amorphous fraction = 0.738342
+step=20625  sim_time=2.500000e+01  cpu_time=21.276836
+amorphous fraction = 0.726669
+step=21450  sim_time=2.600000e+01  cpu_time=22.135211
+amorphous fraction = 0.714844
+step=22275  sim_time=2.700000e+01  cpu_time=22.994947
+amorphous fraction = 0.703186
+step=23100  sim_time=2.800000e+01  cpu_time=23.855665
+amorphous fraction = 0.691483
+step=23925  sim_time=2.900000e+01  cpu_time=24.714189
+amorphous fraction = 0.679855
+step=24750  sim_time=3.000000e+01  cpu_time=25.569559
+amorphous fraction = 0.667725
+step=25575  sim_time=3.100000e+01  cpu_time=26.423580
+amorphous fraction = 0.655594
+step=26400  sim_time=3.200000e+01  cpu_time=27.278512
+amorphous fraction = 0.643417
+step=27225  sim_time=3.300000e+01  cpu_time=28.137159
+amorphous fraction = 0.631332
+step=28050  sim_time=3.400000e+01  cpu_time=29.001651
+amorphous fraction = 0.618774
+step=28875  sim_time=3.500000e+01  cpu_time=29.865643
+amorphous fraction = 0.606277
+step=29700  sim_time=3.600000e+01  cpu_time=30.729262
+amorphous fraction = 0.593765
+step=30525  sim_time=3.700000e+01  cpu_time=31.593013
+amorphous fraction = 0.581406
+step=31350  sim_time=3.800000e+01  cpu_time=32.456277
+amorphous fraction = 0.567978
+step=32175  sim_time=3.900000e+01  cpu_time=33.319605
+amorphous fraction = 0.555344
+step=33000  sim_time=4.000000e+01  cpu_time=34.182379
+amorphous fraction = 0.542465
+step=33825  sim_time=4.100000e+01  cpu_time=35.044383
+amorphous fraction = 0.529160
+step=34650  sim_time=4.200000e+01  cpu_time=35.907268
+amorphous fraction = 0.515869
+step=35475  sim_time=4.300000e+01  cpu_time=36.772331
+amorphous fraction = 0.502426
+step=36300  sim_time=4.400000e+01  cpu_time=37.638472
+amorphous fraction = 0.488754
+step=37125  sim_time=4.500000e+01  cpu_time=38.506138
+amorphous fraction = 0.475204
+step=37950  sim_time=4.600000e+01  cpu_time=39.373822
+amorphous fraction = 0.461182
+step=38775  sim_time=4.700000e+01  cpu_time=40.241061
+amorphous fraction = 0.447998
+step=39600  sim_time=4.800000e+01  cpu_time=41.108470
+amorphous fraction = 0.435516
+step=40425  sim_time=4.900000e+01  cpu_time=41.975471
+amorphous fraction = 0.423523
+step=41250  sim_time=5.000000e+01  cpu_time=42.842920
+amorphous fraction = 0.411407
+step=42075  sim_time=5.100000e+01  cpu_time=43.709597
+amorphous fraction = 0.399353
+step=42900  sim_time=5.200000e+01  cpu_time=44.576491
+amorphous fraction = 0.387604
+step=43725  sim_time=5.300000e+01  cpu_time=45.443005
+amorphous fraction = 0.376099
+step=44550  sim_time=5.400000e+01  cpu_time=46.309726
+amorphous fraction = 0.364716
+step=45375  sim_time=5.500000e+01  cpu_time=47.176363
+amorphous fraction = 0.353180
+step=46200  sim_time=5.600000e+01  cpu_time=48.042101
+amorphous fraction = 0.342133
+step=47025  sim_time=5.700000e+01  cpu_time=48.908883
+amorphous fraction = 0.330994
+step=47850  sim_time=5.800000e+01  cpu_time=49.776625
+amorphous fraction = 0.319916
+step=48675  sim_time=5.900000e+01  cpu_time=50.645442
+amorphous fraction = 0.309174
+step=49500  sim_time=6.000000e+01  cpu_time=51.515950
+amorphous fraction = 0.298035
+step=50325  sim_time=6.100000e+01  cpu_time=52.386914
+amorphous fraction = 0.287109
+step=51150  sim_time=6.200000e+01  cpu_time=53.257714
+amorphous fraction = 0.276367
+step=51975  sim_time=6.300000e+01  cpu_time=54.127686
+amorphous fraction = 0.265625
+step=52800  sim_time=6.400000e+01  cpu_time=54.997550
+amorphous fraction = 0.255310
+step=53625  sim_time=6.500000e+01  cpu_time=55.867602
+amorphous fraction = 0.244690
+step=54450  sim_time=6.600000e+01  cpu_time=56.738008
+amorphous fraction = 0.234344
+step=55275  sim_time=6.700000e+01  cpu_time=57.609221
+amorphous fraction = 0.223816
+step=56100  sim_time=6.800000e+01  cpu_time=58.481019
+amorphous fraction = 0.213257
+step=56925  sim_time=6.900000e+01  cpu_time=59.352957
+amorphous fraction = 0.203003
+step=57750  sim_time=7.000000e+01  cpu_time=60.225004
+amorphous fraction = 0.192841
+step=58575  sim_time=7.100000e+01  cpu_time=61.097569
+amorphous fraction = 0.182404
+step=59400  sim_time=7.200000e+01  cpu_time=61.969445
+amorphous fraction = 0.172455
+step=60225  sim_time=7.300000e+01  cpu_time=62.841447
+amorphous fraction = 0.162445
+step=61050  sim_time=7.400000e+01  cpu_time=63.713612
+amorphous fraction = 0.152466
+step=61875  sim_time=7.500000e+01  cpu_time=64.586076
+amorphous fraction = 0.142578
+step=62700  sim_time=7.600000e+01  cpu_time=65.457888
+amorphous fraction = 0.132874
+step=63525  sim_time=7.700000e+01  cpu_time=66.328899
+amorphous fraction = 0.122864
+step=64350  sim_time=7.800000e+01  cpu_time=67.200408
+amorphous fraction = 0.112976
+step=65175  sim_time=7.900000e+01  cpu_time=68.072043
+amorphous fraction = 0.103455
+step=66000  sim_time=8.000000e+01  cpu_time=68.944396
+amorphous fraction = 0.093781
+step=66825  sim_time=8.100000e+01  cpu_time=69.816964
+amorphous fraction = 0.084106
+step=67650  sim_time=8.200000e+01  cpu_time=70.689526
+amorphous fraction = 0.073929
+step=68475  sim_time=8.300000e+01  cpu_time=71.562406
+amorphous fraction = 0.064468
+step=69300  sim_time=8.400000e+01  cpu_time=72.434964
+amorphous fraction = 0.056229
+step=70125  sim_time=8.500000e+01  cpu_time=73.305281
+amorphous fraction = 0.048843
+step=70950  sim_time=8.600000e+01  cpu_time=74.175241
+amorphous fraction = 0.041962
+step=71775  sim_time=8.700000e+01  cpu_time=75.044892
+amorphous fraction = 0.034653
+step=72600  sim_time=8.800000e+01  cpu_time=75.913646
+amorphous fraction = 0.028107
+step=73425  sim_time=8.900000e+01  cpu_time=76.780601
+amorphous fraction = 0.022964
+step=74250  sim_time=9.000000e+01  cpu_time=77.646621
+amorphous fraction = 0.018829
+step=75075  sim_time=9.100000e+01  cpu_time=78.512481
+amorphous fraction = 0.015381
+step=75900  sim_time=9.200000e+01  cpu_time=79.378601
+amorphous fraction = 0.012573
+step=76725  sim_time=9.300000e+01  cpu_time=80.244359
+amorphous fraction = 0.010300
+step=77550  sim_time=9.400000e+01  cpu_time=81.110015
+amorphous fraction = 0.008179
+step=78375  sim_time=9.500000e+01  cpu_time=81.975063
+amorphous fraction = 0.006271
+step=79200  sim_time=9.600000e+01  cpu_time=82.839470
+amorphous fraction = 0.004761
+step=80025  sim_time=9.700000e+01  cpu_time=83.703596
+amorphous fraction = 0.003418
+step=80850  sim_time=9.800000e+01  cpu_time=84.567824
+amorphous fraction = 0.002289
+step=81675  sim_time=9.900000e+01  cpu_time=85.431652
+amorphous fraction = 0.001328
+step=82500  sim_time=1.000000e+02  cpu_time=86.294770
+amorphous fraction = 0.000671
+amorphous fraction below 1.0e-03: stopping at step 82500
+CPU time = 86.320538 s
+Time increment = 1.212121e-03
