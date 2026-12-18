@@ -303,11 +303,14 @@ and its minimum sits at a higher vacancy fraction (0.17).
 <table>
 <tr>
 <td width="50%"><img src="docs/figures/parabolic_sq2_tetra_2d.gif"></td>
-<td width="50%"><img src="docs/figures/phase_comp_1d_times_sq2_tetra.png"></td>
+<td width="50%"><img src="docs/figures/parabolic_sq2_tetra_1d.gif"></td>
 </tr>
-<tr><td colspan="2" align="center"><em>Left: phase and composition maps. Right: φ (solid) and x (dashed) from the grain centre outward at 0–80 s;
+<tr><td colspan="2" align="center"><em>Left: phase and composition maps. Right: φ and x along the horizontal centre line;
 the large markers are the interface grid points.</em></td></tr>
 </table>
+
+<p align="center"><img src="docs/figures/phase_comp_1d_times_sq2_tetra.png" width="62%"></p>
+<p align="center"><em>The same centre line at 0, 20, 40, 60 and 80 s: φ (solid) and x (dashed) from the grain centre outward.</em></p>
 
 <details>
 <summary><b>Interface at 82 s, grid point by grid point</b> (click to open)</summary>
