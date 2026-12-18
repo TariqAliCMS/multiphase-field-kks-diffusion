@@ -65,25 +65,51 @@ The cell composition is the weighted sum of the phase compositions, and all phas
 
 <p align="center"><img src="docs/figures/equations/eq04.png" width="502"></p>
 
-The code solves these equations in every interface cell with Newton's method. For the parabolic wells used here
-(section [Free energy](#free-energy)) the answer can also be written down directly:
+**Newton–Raphson solver.** These equations are non-linear in general, so in every interface cell the code
+solves them with a damped Newton–Raphson iteration. The unknowns are the phase compositions
+**x** = (x₁, x₂, …); phase 1 is taken as the reference. The residuals are
 
-<p align="center"><img src="docs/figures/equations/eq05.png" width="242"></p>
+<p align="center"><img src="docs/figures/equations/eq_af3e4700.png" width="341"></p>
+
+<p align="center"><img src="docs/figures/equations/eq_fe3edaf7.png" width="710"></p>
+
+and the Jacobian J = ∂R/∂**x** is
+
+<p align="center"><img src="docs/figures/equations/eq_c475406a.png" width="676"></p>
+
+Each iteration:
+
+1. Evaluate G, ∂G/∂x and ∂²G/∂x² of every phase at the current x_α.
+2. Build R and J (each row of J is scaled by its largest entry, to keep the matrix well conditioned).
+3. Invert J (Gauss–Jordan with partial pivoting) and update
+
+<p align="center"><img src="docs/figures/equations/eq_0a8e3631.png" width="432"></p>
+
+   with each step limited to 10 % of x_α, so that no composition jumps out of range.
+4. Stop when max |Δx_α| < 10⁻⁸ (at most 500 iterations).
+
+The iteration starts from the phase compositions of the previous time step.
+In bulk cells (one grain only) no solve is needed: x_α = x.
+
+For the parabolic wells used here (section [Free energy](#free-energy)) the solution can be checked by hand,
+x_α = x_min,α + μ/(2A_α); this is used for the analytical answers in [Validation](#validation).
 
 ### 4. Phase-field evolution equation
 
-<p align="center"><img src="docs/figures/equations/eq06.png" width="576"></p>
+<p align="center"><img src="docs/figures/equations/eq_9e25853a.png" width="570"></p>
 
 - N is the number of grains in the cell.
 - The interface part is
 
 <p align="center"><img src="docs/figures/equations/eq07.png" width="391"></p>
 
-- The chemical part is the difference in **grand potential** ω = g − μ̄ x between the two phases:
+- The chemical part is the **KKS driving force** Δg: the free-energy difference between the two phases at their
+  own compositions (from the Newton–Raphson solve), minus the energy needed to move the solute between them:
 
-<p align="center"><img src="docs/figures/equations/eq08.png" width="639"></p>
+<p align="center"><img src="docs/figures/equations/eq_bf5d2b22.png" width="586"></p>
 
-  where μ̄ is the mean chemical potential of the two phases (per volume). If phase i has the lower ω, grain i grows.
+  where μ̄ is the mean chemical potential of the two phases (per volume). If Δg_ij < 0, phase i is more stable
+  and grain i grows into grain j.
 - The phase-field mobility follows from the interface mobility m (m⁴ J⁻¹ s⁻¹):
 
 <p align="center"><img src="docs/figures/equations/eq09.png" width="202"></p>
@@ -155,10 +181,13 @@ The tests use their own wells, chosen so that the answers are simple:
 | orth | 0.10 | 600 (V2: 1000) | −300 (V2: 0) |
 | amorphous | 0.16 | 1000 | 0 |
 
-With these wells every analytical answer below follows from one formula, the grand potential of a parabola at
-chemical potential μ:
+For a parabolic well the composition at chemical potential μ follows directly from μ = dG/dx:
 
-<p align="center"><img src="docs/figures/equations/eq13.png" width="709"></p>
+<p align="center"><img src="docs/figures/equations/eq_f1ae17a8.png" width="270"></p>
+
+and two phases are in equilibrium when they share one tangent line: the **same slope** μ and the **same intercept**
+
+<p align="center"><img src="docs/figures/equations/eq_1ebbc06c.png" width="540"></p>
 
 | test | what is checked | simulation vs analytical |
 |---|---|---|
@@ -180,7 +209,7 @@ move until nothing changes.
 single straight line touches both free-energy curves: the **common tangent**. How much of each phase
 forms then follows from conserving solute: the **lever rule**.
 
-1. Common tangent = equal grand potential: ω_orth(μ) = ω_amor(μ) gives μ = 5071 J/mol.
+1. Common tangent (same slope and same intercept, equation above) gives μ = 5071 J/mol.
 2. Compositions: x_orth = 0.10 + μ/(2·600 000) = 0.1042, x_amor = 0.16 + μ/(2·1 000 000) = 0.1625.
 3. Lever rule for the slab width w in a box of length L with mean composition x̄:
 
@@ -238,9 +267,10 @@ four disc radii (17, 24, 30 and 38 nm).
 small disc is less stable than a flat interface. To keep it in equilibrium the chemical potential μ
 must shift away from the flat-interface value (dotted line), and the shift grows as 1/R:
 the **Gibbs–Thomson** effect (red line). At equilibrium μ is the same everywhere, inside and outside.
-In 2D (a disc, one curvature 1/R) the condition is
+In 2D (a disc, one curvature 1/R) the tangent lines of the two phases no longer share an intercept; they are
+shifted by the curvature term:
 
-<p align="center"><img src="docs/figures/equations/eq17.png" width="366"></p>
+<p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="687"></p>
 
 with σ = 0.3219 J/m². Solving it for μ at each measured radius gives the red line; for R → ∞ it returns the
 flat value μ = 5071 J/mol of V1. The starting composition of each run sets how large the disc ends up.
