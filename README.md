@@ -40,7 +40,7 @@ them together in one time step.
 
 Each phase α has a parabolic Gibbs energy (in J/mol) around its own preferred composition x_min,α:
 
-<p align="center"><img src="docs/figures/equations/eq_454a86c4.png" width="628"></p>
+<p align="center"><img src="docs/figures/equations/eq_454a86c4.png" width="528"></p>
 
 | phase | x_min | A (kJ/mol) | G₀ (kJ/mol) | G − G_amor at x₀ = 0.12 |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ Each phase α has a parabolic Gibbs energy (in J/mol) around its own preferred c
 
 Inside an interface several grains share a cell. Each one contributes with the weight
 
-<p align="center"><img src="docs/figures/equations/eq_e7f1aada.png" width="525"></p>
+<p align="center"><img src="docs/figures/equations/eq_e7f1aada.png" width="441"></p>
 
 h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
@@ -70,7 +70,7 @@ h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
 The interface energy (obstacle potential) and the chemical energy from (1), weighted by (2):
 
-<p align="center"><img src="docs/figures/equations/eq_803e6cc0.png" width="724"></p>
+<p align="center"><img src="docs/figures/equations/eq_803e6cc0.png" width="608"></p>
 
 | symbol | meaning |
 |---|---|
@@ -85,7 +85,7 @@ F in (3) needs one composition per phase, x_α, but the grid stores only the cel
 KKS fixes the x_α with two conditions: they must average to x, and every phase must have the
 same chemical potential μ:
 
-<p align="center"><img src="docs/figures/equations/eq_5d18ae67.png" width="673"></p>
+<p align="center"><img src="docs/figures/equations/eq_5d18ae67.png" width="565"></p>
 
 In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
 
@@ -94,7 +94,7 @@ In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
 (4) is non-linear in general, so in every interface cell the code solves it for
 **x** = (x₁, x₂, …) with a damped Newton–Raphson iteration (phase 1 is the reference):
 
-<p align="center"><img src="docs/figures/equations/eq_8996ddd9.png" width="745"></p>
+<p align="center"><img src="docs/figures/equations/eq_8996ddd9.png" width="626"></p>
 
 | solver setting | value |
 |---|---|
@@ -111,7 +111,7 @@ In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
 
 With the x_α from part 6, the chemical driving force between grain i and grain j is
 
-<p align="center"><img src="docs/figures/equations/eq_aa7ee09a.png" width="625"></p>
+<p align="center"><img src="docs/figures/equations/eq_aa7ee09a.png" width="525"></p>
 
 the free-energy difference of the two phases at their own compositions, minus the energy needed to move
 solute between them (μ̄ = mean chemical potential of the two phases, per volume).
@@ -121,7 +121,7 @@ If Δg_ij < 0, phase i is more stable and grain i grows into grain j.
 
 Each pair of grains in a cell exchanges φ, driven by the interface energy from (3) and the chemical force (6):
 
-<p align="center"><img src="docs/figures/equations/eq_40a4585f.png" width="642"></p>
+<p align="center"><img src="docs/figures/equations/eq_40a4585f.png" width="539"></p>
 
 | symbol | meaning |
 |---|---|
@@ -137,7 +137,7 @@ Each pair of grains in a cell exchanges φ, driven by the interface energy from 
 
 Solute moves down the gradient of each phase's own composition x_α from part 6:
 
-<p align="center"><img src="docs/figures/equations/eq_883c403a.png" width="542"></p>
+<p align="center"><img src="docs/figures/equations/eq_883c403a.png" width="455"></p>
 
 The equation is written in flux form, so the total amount of solute is conserved.
 
@@ -164,7 +164,7 @@ flowchart LR
 Both updates use explicit Euler in time and second-order central differences in space (5-point stencil
 in 2D, periodic boundaries), in double precision on the GPU. The time step is
 
-<p align="center"><img src="docs/figures/equations/eq_fa778bf7.png" width="583"></p>
+<p align="center"><img src="docs/figures/equations/eq_fa778bf7.png" width="490"></p>
 
 here set by diffusion.
 
@@ -341,7 +341,7 @@ In every figure **black is the simulation and red is the analytical solution**.
 Two results are used throughout: the composition of a parabolic phase at chemical potential μ, and the
 **common tangent** (same slope μ and same intercept) that two phases share at equilibrium:
 
-<p align="center"><img src="docs/figures/equations/eq_8e5c1782.png" width="718"></p>
+<p align="center"><img src="docs/figures/equations/eq_8e5c1782.png" width="603"></p>
 
 ---
 
@@ -356,7 +356,7 @@ stops growing or shrinking. Four runs with different amounts of solute give four
 equilibrium μ is the same everywhere, but the two tangent lines no longer share an intercept: they are
 shifted by the curvature term (2D disc, one curvature 1/R, σ = 0.3219 J/m²):
 
-<p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="572"></p>
+<p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="480"></p>
 
 Solving it for μ at each radius gives the red line; for R → ∞ it returns the flat-interface common tangent (μ = 5071 J/mol).
 **Filled circles:** μ from the amorphous matrix far from the disc. **Open squares:** μ from the disc centre.
@@ -384,7 +384,7 @@ which makes the boundary shrink.
 **Theory.** The boundary moves with velocity v = mσκ (κ = 1/R). For a circle this makes the area fall at
 a constant rate:
 
-<p align="center"><img src="docs/figures/equations/eq_9f65a0a1.png" width="585"></p>
+<p align="center"><img src="docs/figures/equations/eq_9f65a0a1.png" width="491"></p>
 
 with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The simulation's m is the measured slope divided by −2πσ.
 
@@ -415,7 +415,7 @@ limits the growth.
 **Supersaturation.** Ω is how far the matrix is from equilibrium, measured in units of the
 composition jump across the interface:
 
-<p align="center"><img src="docs/figures/equations/eq_d317ce3b.png" width="726"></p>
+<p align="center"><img src="docs/figures/equations/eq_d317ce3b.png" width="610"></p>
 
 Ω = 0: the matrix is already in equilibrium and nothing grows. The larger Ω, the steeper the
 gradient that carries the rejected solute away, and the faster the disc grows.
@@ -428,29 +428,29 @@ matrix, and a round disc.
 
 *Step 1 — diffusion in the matrix,* in polar coordinates (r > R):
 
-<p align="center"><img src="docs/figures/equations/eq_5d14fbdd.png" width="579"></p>
+<p align="center"><img src="docs/figures/equations/eq_5d14fbdd.png" width="486"></p>
 
 *Step 2 — similarity variable.* With s = r²/(4Dt) and x(r, t) = f(s), the chain rule gives
 ∂x/∂t = −(s/t) f′ and (D/r) ∂/∂r(r ∂x/∂r) = (1/t)(s f′)′, so the PDE becomes an ordinary
 differential equation:
 
-<p align="center"><img src="docs/figures/equations/eq_d63a1826.png" width="525"></p>
+<p align="center"><img src="docs/figures/equations/eq_d63a1826.png" width="441"></p>
 
 E₁(∞) = 0, so the far-field condition is met automatically.
 
 *Step 3 — the interface position.* x(R) = x_eq must hold at every time, so s must be constant at
 the interface. That is only possible if R grows as √t:
 
-<p align="center"><img src="docs/figures/equations/eq_3f0ccd3a.png" width="485"></p>
+<p align="center"><img src="docs/figures/equations/eq_3f0ccd3a.png" width="407"></p>
 
 *Step 4 — solute balance at the moving interface.* Advancing by dR turns matrix at x_eq into particle
 at x_p; the excess (x_eq − x_p) must be carried away by diffusion:
 
-<p align="center"><img src="docs/figures/equations/eq_b0ecc538.png" width="683"></p>
+<p align="center"><img src="docs/figures/equations/eq_b0ecc538.png" width="574"></p>
 
 *Step 5 — result.* Substituting and cancelling D/R gives the equation for the growth constant λ:
 
-<p align="center"><img src="docs/figures/equations/eq_d02891c8.png" width="244"></p>
+<p align="center"><img src="docs/figures/equations/eq_d02891c8.png" width="205"></p>
 
 It is solved numerically for λ at each Ω (red line in the figure). The simulation's λ comes from
 the slope of R² against t between 50 and 150 s: λ² = (dR²/dt)/D.
