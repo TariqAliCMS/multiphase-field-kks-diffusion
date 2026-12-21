@@ -357,15 +357,10 @@ R² − R₀² is within ±4 % of λ²Dt. The small seed and the large box matte
 uniform matrix grows too fast in the first seconds (there is no depleted layer around it yet), and a
 small box fills up with rejected solute.
 
-<p align="center">
-<img src="docs/figures/validation_disc_growth_r2.png" width="48%">
-<img src="docs/figures/validation_disc_growth_profiles.png" width="48%">
-</p>
+<p align="center"><img src="docs/figures/validation_disc_growth_r2.png" width="62%"></p>
 
-**Result: composition field.** The concentration field of Step 2 is checked as well. At t = 100 s the
-simulated profiles (circles) lie on x(r, t) of Step 2 (lines, using the simulated R) for every Ω.
-The matrix side of the interface sits at 0.1592 – 0.1598 (theory 0.16), the orth inside at 0.100.
-Solute is conserved to 2 × 10⁻⁷.
+**Result: compositions.** The matrix side of the interface sits at 0.1592 – 0.1598 (theory 0.16) and
+the orth inside at 0.100. Solute is conserved to 2 × 10⁻⁷.
 
 <img align="right" src="docs/figures/validation_disc_growth_shapes.png" width="45%">
 
