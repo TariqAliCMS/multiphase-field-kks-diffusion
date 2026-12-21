@@ -26,8 +26,7 @@ Every grain i has its own phase field φᵢ (1 inside the grain, 0 outside, Σ�
 belongs to one phase α(i): orth, tetra, mono or amorphous. The composition x is the vacancy fraction.
 
 The model is built up in order. Parts 1–3 define the energy, parts 4–5 split the composition
-between the phases, parts 6–8 move the interfaces and the solute, and part 9 shows how the code puts
-them together in one time step.
+between the phases, and parts 6–8 move the interfaces and the solute.
 
 ### 1 · Free energy of each phase
 
@@ -136,33 +135,6 @@ Solute moves down the gradient of each phase's own composition x_α from part 5:
 
 The equation is written in flux form, so the total amount of solute is conserved.
 
-### 9 · One time step in the code
-
-```mermaid
-flowchart LR
-    A(["φ, x at t"]) --> B["① find the grains<br/>in each cell"]
-    B --> C["② KKS split<br/>Newton–Raphson"]
-    C --> D["③ phase-field<br/>update"]
-    D --> E["④ diffusion<br/>update"]
-    E --> F["⑤ rescale φ<br/>so Σφ = 1"]
-    F --> G(["φ, x at t + Δt"])
-```
-
-| | what the code does | equations |
-|:-:|---|:-:|
-| ① | lists the grains with φ > 10⁻⁴ in each cell and its neighbours (up to 16); cells with one grain are bulk | |
-| ② | splits x into the phase compositions x_α | (4), (5) |
-| ③ | computes the driving force and moves the interfaces | (6), (7) |
-| ④ | lets solute diffuse inside every phase | (8) |
-| ⑤ | keeps φ between 0 and 1 and rescales it so that Σᵢ φᵢ = 1 | |
-
-Both updates use explicit Euler in time and second-order central differences in space (5-point stencil
-in 2D, periodic boundaries), in double precision on the GPU. The time step is
-
-<p align="center"><img src="docs/figures/equations/eq_fa778bf7.png" width="490"></p>
-
-here set by diffusion.
-
 ### Parameters
 
 | | |
@@ -172,6 +144,7 @@ here set by diffusion.
 | mobility | m = 1 × 10⁻¹⁷ m⁴/(J s) crystal–amorphous, 3.3 × 10⁻¹⁹ crystal–crystal |
 | diffusion | D = 5.5 × 10⁻¹⁷ m²/s in every phase |
 | start | amorphous matrix at x₀ = 0.12; each nucleus starts at its own x_min |
+| numerics | explicit Euler, second-order central differences, double precision on the GPU; Δt = 1.21 ms (set by diffusion) |
 | stop | the run ends when less than 0.1 % of the area is amorphous |
 
 ## Results
