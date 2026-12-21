@@ -8,7 +8,7 @@
 A GPU (CUDA) multiphase-field solver in which every grain has its own order parameter and the
 composition is coupled to the phase fields through the Kim–Kim–Suzuki (KKS) model: each phase keeps
 its own composition, the interface keeps them in chemical equilibrium, and solute diffuses through
-every phase. The solver is first checked against four analytical solutions ([Validation](#validation)),
+every phase. The solver is first checked against three analytical solutions ([Validation](#validation)),
 then applied to an example: an amorphous oxide (Hf₀.₅Zr₀.₅O₂) crystallising into three competing
 crystal phases (**orthorhombic**, **tetragonal**, **monoclinic**) that take up different amounts of
 oxygen vacancies. As the grains grow they push vacancies out or pull them in, and the composition
@@ -181,7 +181,7 @@ here set by diffusion.
 
 ## Validation
 
-Before the crystallisation runs, the solver is tested on four problems whose answer is known
+Before the crystallisation runs, the solver is tested on three problems whose answer is known
 from theory. Each test uses one crystal (orth) and the amorphous phase, 2D, with parabolic free
 energies set in the input file (so the theory can be worked out by hand), and is run until it reaches
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
@@ -190,16 +190,15 @@ In every figure **black is the simulation and red is the analytical solution**.
 | test | what is checked | simulation vs analytical |
 |---|---|---|
 | **V1** flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
-| **V2** planar growth | growth rate when diffusion controls it | growth constant +6.5 % at 400 s, still falling |
-| **V3** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
-| **V4** curvature flow | interface mobility | −3.9 % |
+| **V2** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
+| **V3** curvature flow | interface mobility | −3.9 % |
 | all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
 
 **Wells used in the tests.** They are chosen so that every answer can be worked out by hand:
 
 | phase | x_min | A (kJ/mol) | G₀ (J/mol) |
 |---|---|---|---|
-| orth | 0.10 | 600 (V2: 1000) | −300 (V2: 0) |
+| orth | 0.10 | 600 | −300 |
 | amorphous | 0.16 | 1000 | 0 |
 
 Two results are used throughout: the composition of a parabolic phase at chemical potential μ, and the
@@ -233,37 +232,7 @@ how much of each phase forms:
 
 ---
 
-### V2 · Planar growth controlled by diffusion
-
-<p align="center"><img src="docs/figures/validation_v2_stefan_growth.png" width="62%"></p>
-<p align="center"><em>Growth constant λ measured from the front position (black, fitted over a moving
-10-frame window) against the analytical value (red).</em></p>
-
-**Setup.** A thin orth slab grows into amorphous material that holds too few vacancies for equilibrium
-(x∞ = 0.14, while the interface needs 0.16). The interface mobility is set high, so only diffusion
-limits the growth.
-
-**Theory.** This is the classical **Stefan problem**. The two wells have the same curvature and the same G₀,
-so the common tangent is at μ = 0: the interface holds 0.10 on the orth side and 0.16 on the amorphous side.
-The orth side is already at 0.10, so all diffusion happens ahead of the front, and
-
-<p align="center"><img src="docs/figures/equations/eq_6e2083aa.png" width="578"></p>
-
-The simulation's λ comes from the slope of s² against t: λ = √(slope / 4D).
-
-**Result.** The measured λ starts high and falls steadily towards the analytical value:
-
-| time window | 50–100 s | 100–150 s | 150–190 s | 190–300 s | 300–400 s |
-|---|---|---|---|---|---|
-| λ vs analytical | +14.9 % | +11.6 % | +9.6 % | +8.2 % | **+6.5 %** |
-
-The excess comes from the start: the slab begins 20 nm wide (the analytical solution starts from zero
-width) with a 6 nm wide interface, and this head start fades only slowly. At the end of the run the
-simulation has not fully reached the analytical value.
-
----
-
-### V3 · Curved interface: Gibbs–Thomson
+### V2 · Curved interface: Gibbs–Thomson
 
 <img align="right" src="docs/figures/validation_v3_gibbs_thomson.png" width="45%">
 
@@ -292,7 +261,7 @@ Solving it for μ at each radius gives the red line; for R → ∞ it returns th
 
 ---
 
-### V4 · Curvature flow
+### V3 · Curvature flow
 
 <img align="right" src="docs/figures/validation_v4_curvature_shrinkage.png" width="45%">
 

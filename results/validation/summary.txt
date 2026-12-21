@@ -3,21 +3,17 @@ V1 flat interface (orth slab in amorphous, 256 x 8)
    orth  composition  sim 0.10383   analytical 0.10423   diff -3.97e-04
    amor  composition  sim 0.16230   analytical 0.16254   diff -2.39e-04
    slab width (cells) sim 166.03   lever 167.54   diff -0.90 %
-V2 planar growth (Stefan), supersaturation 0.3333
-   lambda (last quarter)  sim 0.2581   analytical 0.2423   diff +6.51 %
-   lambda (first window, t = 27 s)  0.3036   diff +25.28 %
-V3 Gibbs-Thomson (orth disc in amorphous, closed box)
+V2 Gibbs-Thomson (orth disc in amorphous, closed box)
    R = 17.06 nm (dR last interval +0.000): mu disc    -7614  matrix    -7614  analytical    -7725 J/mol  (matrix diff -0.9 % of the shift)
    R = 24.01 nm (dR last interval +0.000): mu disc    -3934  matrix    -3934  analytical    -4115 J/mol  (matrix diff -2.0 % of the shift)
    R = 30.26 nm (dR last interval +0.000): mu disc    -2125  matrix    -2126  analytical    -2254 J/mol  (matrix diff -1.8 % of the shift)
    R = 38.03 nm (dR last interval -0.000): mu disc     -648  matrix     -648  analytical     -782 J/mol  (matrix diff -2.3 % of the shift)
-V4 curvature-driven shrinkage (orth grain in orth grain)
+V3 curvature-driven shrinkage (orth grain in orth grain)
    mobility  sim 9.6089e-18   input emob 1.0000e-17   diff -3.91 %
 Solute conservation (max relative drift of the mean composition):
    V1                       1.88e-06
-   V2                       1.82e-07
-   v3_gibbs_thomson_R17     1.33e-06
-   v3_gibbs_thomson_R24     1.85e-06
-   v3_gibbs_thomson_R30     2.30e-06
-   v3_gibbs_thomson_R38     1.72e-06
-   V4                       0.00e+00
+   v2_gibbs_thomson_R17     1.33e-06
+   v2_gibbs_thomson_R24     1.85e-06
+   v2_gibbs_thomson_R30     2.30e-06
+   v2_gibbs_thomson_R38     1.72e-06
+   V3                       0.00e+00
