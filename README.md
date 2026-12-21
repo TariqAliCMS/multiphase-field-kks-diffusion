@@ -321,7 +321,7 @@ shifted by the curvature term (2D disc, one curvature 1/R, σ = 0.3219 J/m²):
 <p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="480"></p>
 
 Solving it for μ at each radius gives the red line; for R → ∞ it returns the flat-interface common tangent (μ = 5071 J/mol).
-**Filled circles:** μ from the amorphous matrix far from the disc. **Open squares:** μ from the disc centre.
+**Black circles:** μ of the simulation at each disc radius (the matrix and the disc centre give the same value).
 
 **Result.** The disc and the matrix give the same μ (to 1 J/mol), as equilibrium requires:
 
