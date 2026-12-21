@@ -18,12 +18,13 @@ Solute conservation (max relative drift of the mean composition):
    v2_gibbs_thomson_R38     1.72e-06
    V3                       0.00e+00
 
-V4 disc growth controlled by diffusion (orth disc R0 = 10 nm in amorphous, 256 x 256 x 2, x_p = 0.10, x_eq = 0.16)
-   lambda from slope of R^2 vs t, 20-40 s; analytical: Omega = (l^2/4) exp(l^2/4) E1(l^2/4)
-   Omega 0.10  sim 0.3749  analytical 0.3692  diff +1.5 %
-   Omega 0.15  sim 0.5076  analytical 0.4996  diff +1.6 %
-   Omega 0.20  sim 0.6376  analytical 0.6286  diff +1.4 %
-   Omega 0.25  sim 0.7700  analytical 0.7605  diff +1.2 %
-   Omega 0.30  sim 0.9084  analytical 0.8982  diff +1.1 %
-   Omega 0.40, 0.50: disc shape unstable (square / dendritic), not compared
-   solute conservation: max relative drift 1.7e-07
+V4 disc growth controlled by diffusion (orth disc R0 = 5 nm in amorphous, 512 x 512 x 2, 150 s, x_p = 0.10, x_eq = 0.16)
+   lambda from slope of R^2 vs t, 50-150 s; analytical: Omega = (l^2/4) exp(l^2/4) E1(l^2/4)
+   Omega 0.10  sim 0.3619  analytical 0.3692  diff -2.0 %
+   Omega 0.15  sim 0.4951  analytical 0.4996  diff -0.9 %
+   Omega 0.20  sim 0.6257  analytical 0.6286  diff -0.5 %
+   Omega 0.25  sim 0.7592  analytical 0.7605  diff -0.2 %
+   Omega 0.30  sim 0.9045  analytical 0.8982  diff +0.7 %
+   R^2 - R0^2 vs lambda^2 D t at 150 s: -3.7, -1.2, -0.3, +0.2, +1.6 %
+   Omega 0.40, 0.50 (256 x 256 box): disc shape unstable (square / dendritic), not compared
+   solute conservation: max relative drift 2.0e-07

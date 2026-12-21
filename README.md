@@ -192,7 +192,7 @@ In every figure **black is the simulation and red is the analytical solution**.
 | **V1** flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
 | **V2** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
 | **V3** curvature flow | interface mobility | −3.9 % |
-| **V4** disc growth | growth rate and composition field when diffusion controls growth (5 supersaturations) | growth constant within 1.6 % |
+| **V4** disc growth | growth rate and composition field when diffusion controls growth (5 supersaturations) | growth constant within 2 %; R² − R₀² within 4 % |
 | all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
 
 **Wells used in the tests.** They are chosen so that every answer can be worked out by hand:
@@ -293,7 +293,7 @@ grain of radius 40 cells.
 
 <img align="right" src="docs/figures/validation_disc_growth_lambda.png" width="45%">
 
-**Setup.** An orth disc (R₀ = 10 nm) in a 256 × 256 × 2 nm amorphous box, run for 60 s at five
+**Setup.** An orth disc (R₀ = 5 nm) in a 512 × 512 × 2 nm amorphous box, run for 150 s at five
 supersaturations Ω = 0.10 … 0.30. The test wells have equal curvature and equal G₀
 (A = 1000 kJ/mol, G₀ = 0 for both), so the interface equilibrium is x_p = 0.10 (orth) and
 x_eq = 0.16 (amorphous). Two settings make the run match the assumptions of the theory:
@@ -341,30 +341,35 @@ at x_p; the excess (x_eq − x_p) must be carried away by diffusion:
 <p align="center"><img src="docs/figures/equations/eq_d02891c8.png" width="244"></p>
 
 It is solved numerically for λ at each Ω (red line in the figure). The simulation's λ comes from
-the slope of R² against t between 20 and 40 s: λ² = (dR²/dt)/D.
+the slope of R² against t between 50 and 150 s: λ² = (dR²/dt)/D.
 
 **Result: growth constant.**
 
 | Ω | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
 |---|---|---|---|---|---|
-| λ simulation | 0.3749 | 0.5076 | 0.6376 | 0.7700 | 0.9084 |
+| λ simulation | 0.3619 | 0.4951 | 0.6257 | 0.7592 | 0.9045 |
 | λ analytical | 0.3692 | 0.4996 | 0.6286 | 0.7605 | 0.8982 |
-| difference | +1.5 % | +1.6 % | +1.4 % | +1.2 % | +1.1 % |
+| difference | −2.0 % | −0.9 % | −0.5 % | −0.2 % | +0.7 % |
 
-<img align="right" src="docs/figures/validation_disc_growth_profiles.png" width="45%">
+**Result: radius against time.** Theory predicts R² − R₀² = λ²Dt, a straight line through the origin
+with no free parameter. The simulated curves (solid) lie on these lines (dashed) for every Ω; at 150 s
+R² − R₀² is within ±4 % of λ²Dt. The small seed and the large box matter here: a larger seed in a
+uniform matrix grows too fast in the first seconds (there is no depleted layer around it yet), and a
+small box fills up with rejected solute.
 
-**Result: composition field.** The concentration field of Step 2 is checked as well. At t = 30 s the
+<p align="center">
+<img src="docs/figures/validation_disc_growth_r2.png" width="48%">
+<img src="docs/figures/validation_disc_growth_profiles.png" width="48%">
+</p>
+
+**Result: composition field.** The concentration field of Step 2 is checked as well. At t = 100 s the
 simulated profiles (circles) lie on x(r, t) of Step 2 (lines, using the simulated R) for every Ω.
-The matrix side of the interface sits at 0.1598 – 0.1600 (theory 0.16), the orth inside at 0.100.
-The simulation starts from a 10 nm seed in a uniform matrix rather than from R = 0, so in absolute
-terms the disc is 4 – 6 % larger than λ√(Dt) at 40 s; this head start does not change the
-growth rate λ.
-
-<br clear="right">
+The matrix side of the interface sits at 0.1592 – 0.1598 (theory 0.16), the orth inside at 0.100.
+Solute is conserved to 2 × 10⁻⁷.
 
 <img align="right" src="docs/figures/validation_disc_growth_shapes.png" width="45%">
 
-**Limit of the test.** Above Ω ≈ 0.3 the disc does not stay round: at Ω = 0.4 it turns square and
+**Limit of the test.** Above Ω ≈ 0.3 the disc does not stay round (256 × 256 box, t = 20 s): at Ω = 0.4 it turns square and
 at Ω = 0.5 it grows dendrite arms (the Mullins–Sekerka instability, helped by the small σ). The theory
 assumes a round disc, so these runs are not compared.
 
