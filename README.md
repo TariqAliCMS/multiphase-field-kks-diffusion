@@ -245,32 +245,24 @@ parameters of the table in [Model](#parameters). The box is 512 × 512 × 2 nm, 
 matrix far from the grain stays at 0.12 during the run.
 
 <p align="center"><img src="docs/figures/single_grain_growth_rate.png" width="92%"></p>
-<p align="center"><em>Left: grain radius. Right: growth rate dR/dt.</em></p>
+<p align="center"><em>(a) Grain radius; (b) growth rate, with bars for the mean rate in each grey
+window; (c) amorphous composition just in front of the grain; (d) KKS driving force (equation 6) at
+that composition.</em></p>
 
-| phase | R at 40 s | R at 100 s | R at 150 s | dR/dt, 0–20 s | dR/dt, 40–60 s | dR/dt, 120–140 s |
-|---|---|---|---|---|---|---|
-| orth | 61 nm | 143 nm | **211 nm** | 1.26 nm/s | 1.35 nm/s | **1.36 nm/s** |
-| mono | 64 nm | 136 nm | 194 nm | 1.38 nm/s | 1.24 nm/s | 1.14 nm/s |
-| tetra | 50 nm | 108 nm | 155 nm | 1.00 nm/s | 0.98 nm/s | 0.93 nm/s |
-
-**R grows almost linearly in time**, so the interface, not diffusion, sets the speed. The KKS driving
-force (equation 6) at the start is set by G₀, because the amorphous phase is at its minimum (μ = 0):
-mono −9.0, orth −6.5, tetra −6.0 kJ/mol. How it changes during growth depends on how much solute each
-phase has to exchange with the amorphous phase:
-
-| phase | x_min | exchange with the matrix | amorphous x at the interface, 120 s | driving force, 120 s |
-|---|---|---|---|---|
-| orth | 0.10 | small (0.02) | 0.128 | −6.2 kJ/mol |
-| mono | 0.05 | rejects 0.07 | 0.147 | −5.7 kJ/mol |
-| tetra | 0.17 | absorbs 0.05 | 0.102 | −4.4 kJ/mol |
+**R grows almost linearly in time** (a), so the interface, not diffusion, sets the speed. At 150 s
+orth has the largest grain (211 nm), then mono (194 nm) and tetra (155 nm). The driving force at the
+start is set by G₀, because the amorphous phase is at its minimum (μ = 0): mono −9.0, orth −6.5,
+tetra −6.0 kJ/mol. How it changes during growth (d) depends on how much solute each phase has to
+exchange with the amorphous phase, whose minimum is at 0.12: orth (minimum at 0.10) exchanges
+little, mono (0.05) rejects about 0.07, and tetra (0.17) absorbs about 0.05 (c).
 
 - **Mono** starts fastest (largest driving force) but slows down: the vacancies it rejects pile up in
   front of it, raise the chemical potential of the amorphous phase there, and weaken the driving force
-  from −9.0 to −5.7 kJ/mol. Orth overtakes it after about 25 s.
+  from −9.0 to −5.4 kJ/mol at 120 s. Orth overtakes it after about 25 s.
 - **Orth** exchanges almost no solute, so its driving force hardly changes; its rate rises slightly as
-  the grain grows and the curvature term σ/R falls, and then stays constant at 1.36 nm/s.
+  the grain grows and the curvature term σ/R falls, and then stays constant at 1.36 nm/s (−6.2 kJ/mol).
 - **Tetra** is slowest: smallest driving force, and the vacancies it absorbs leave a depleted zone in
-  front of it that lowers the driving force further.
+  front of it that lowers the driving force further (−6.0 to −4.3 kJ/mol).
 
 The same ranking shows up in the 50-grain run (Step 3): orth and mono gain area relative to their share
 of nuclei, and tetra, the slowest grower, loses area.
