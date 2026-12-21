@@ -149,17 +149,11 @@ The equation is written in flux form, so the total amount of solute is conserved
 
 ## Results
 
-| run | nuclei | amorphous gone at | half crystallised | final area |
-|---|---|---|---|---|
-| one tetra grain | 1 (R = 20 nm) | 170 s | 83 s | tetra 100 % |
-| orth + mono | 2 (R = 20 nm) | 100 s | 43 s | orth 50 %, mono 50 % |
-| **50 grains** | **49 (R = 5 nm)** | **32 s** | **10.6 s** | **orth 66 %, tetra 25 %, mono 10 %** |
-
 In every run the box-average composition stays constant to five digits, and x stays between 0.038 and 0.185.
 
 **How each run starts.** The amorphous matrix is at x₀ = 0.12. Each nucleus is a disc placed by hand (Steps 1 and 2)
-or at random without overlap (Step 3); Step 4 uses one disc of each phase, and starts at its own preferred composition x_min. The run then
-follows equations 4–8 with no further input until the amorphous phase is gone.
+or at random without overlap (Step 3); Step 4 uses one disc of each phase. Every nucleus starts at its own
+preferred composition x_min. The run then follows equations 4–8 with no further input until the amorphous phase is gone.
 
 ### Step 1: one tetra grain
 
