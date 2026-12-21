@@ -22,7 +22,11 @@ Red grains are enriched in vacancies (tetra), blue grains are depleted (mono), p
 
 ## Model
 
-Two fields live on the grid:
+The model is built up in order. Parts 1–4 define the energy, parts 5–6 split the composition
+between the phases, parts 7–9 move the interfaces and the solute, and part 10 shows how the code puts
+them together in one time step.
+
+### 1 · Fields on the grid
 
 | field | meaning |
 |---|---|
@@ -30,123 +34,13 @@ Two fields live on the grid:
 | **x(r, t)** | composition: the vacancy fraction |
 | **α(i)** | the phase grain i belongs to: orth, tetra, mono or amorphous |
 
-### One time step
-
-```mermaid
-flowchart LR
-    A(["φ, x at t"]) --> B["① find the grains<br/>in each cell"]
-    B --> C["② KKS split<br/>Newton–Raphson"]
-    C --> D["③ phase-field<br/>update"]
-    D --> E["④ diffusion<br/>update"]
-    E --> F["⑤ rescale φ<br/>so Σφ = 1"]
-    F --> G(["φ, x at t + Δt"])
-```
-
-| step | what the code does | equation |
-|:-:|---|:-:|
-| ① | lists the grains with φ > 10⁻⁴ in each cell and its neighbours (up to 16); cells with one grain are bulk | |
-| ② | splits x into one composition per phase, x_α, all at the same chemical potential | (3) |
-| ③ | moves the interfaces: interface energy + chemical driving force | (4) |
-| ④ | lets solute diffuse inside every phase | (5) |
-| ⑤ | keeps φ between 0 and 1 and rescales it so that Σᵢ φᵢ = 1 | |
-
-### Interpolation function
-
-<p align="center"><img src="docs/figures/equations/eq_ac267c78.png" width="525"></p>
-
-h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends; it sets how much each phase counts in a cell.
-
-### Free energy functional
-
-<p align="center"><img src="docs/figures/equations/eq_4e4cf74a.png" width="724"></p>
-
-| symbol | meaning |
-|---|---|
-| first term | interface energy (obstacle potential) |
-| second term | chemical energy of each phase at its own composition |
-| σᵢⱼ | interface energy between grains i and j (J/m²) |
-| η | interface width parameter: δ = 6 cells gives η = 3 nm |
-| g_α = G_α / V_m | Gibbs energy of phase α per volume, V_m = 4.1 × 10⁻⁵ m³/mol |
-
-### KKS partition, solved by Newton–Raphson
-
-Inside an interface the cell composition is shared between the phases so that every phase has the
-same chemical potential μ:
-
-<p align="center"><img src="docs/figures/equations/eq_4dbf66ed.png" width="673"></p>
-
-These equations are non-linear, so in every interface cell the code solves them for the phase compositions
-**x** = (x₁, x₂, …) with a damped Newton–Raphson iteration (phase 1 is the reference):
-
-<p align="center"><img src="docs/figures/equations/eq_fd21146a.png" width="728"></p>
-
-| solver setting | value |
-|---|---|
-| starting guess | the phase compositions of the previous time step |
-| linear solve | Gauss–Jordan with partial pivoting; each row of J scaled by its largest entry |
-| step limit | 10 % of x_α per iteration, so no composition jumps out of range |
-| convergence | max \|Δx_α\| < 10⁻⁸ (at most 500 iterations) |
-| bulk cells | no solve needed: x_α = x |
-
-> [!NOTE]
-> For the parabolic wells used here the solution can be checked by hand, x_α = x_min,α + μ/(2A_α).
-> The analytical answers in [Validation](#validation) use this.
-
-### Phase-field evolution equation
-
-<p align="center"><img src="docs/figures/equations/eq_5ce11a8e.png" width="618"></p>
-
-<p align="center"><img src="docs/figures/equations/eq_7320a119.png" width="526"></p>
-
-| symbol | meaning |
-|---|---|
-| N | number of grains present in the cell |
-| δF_int/δφ | interface part: curvature and the obstacle potential |
-| Δg_ij | **KKS driving force**: free-energy difference of the two phases at their own compositions (from the Newton–Raphson solve), minus the energy to move solute between them |
-| μ̄ | mean chemical potential of the two phases (per volume) |
-| M_ij | phase-field mobility, from the interface mobility m_ij (m⁴ J⁻¹ s⁻¹) |
-
-If Δg_ij < 0, phase i is more stable and grain i grows into grain j.
-
-> [!NOTE]
-> When the two phases have different compositions, m is lowered so that the interface cannot move faster
-> than diffusion can bring or remove the solute it needs.
-
-### Diffusion equation
-
-<p align="center"><img src="docs/figures/equations/eq_c27d7c0f.png" width="542"></p>
-
-Solute moves down the gradient of each phase's own composition x_α (from the Newton–Raphson solve). The equation
-is written in flux form, so the total amount of solute is conserved.
-
-### Numerics
-
-<p align="center"><img src="docs/figures/equations/eq_bf09d810.png" width="583"></p>
-
-| | |
-|---|---|
-| time | explicit Euler; Δt from (6), here set by diffusion |
-| space | second-order central differences (5-point stencil in 2D), periodic boundaries |
-| precision | double, on the GPU (CUDA C++) |
-
-### Parameters
-
-| | |
-|---|---|
-| domain | 256 × 256 cells, Δx = 1 nm, periodic, T = 700 K |
-| interface | δ = 6 cells (η = 3 nm); σ = 0.40 (mono), 0.32 (orth), 0.31 (tetra) J/m² against amorphous, 0.635 J/m² crystal–crystal |
-| mobility | m = 1 × 10⁻¹⁷ m⁴/(J s) crystal–amorphous, 3.3 × 10⁻¹⁹ crystal–crystal |
-| diffusion | D = 5.5 × 10⁻¹⁷ m²/s in every phase |
-| start | amorphous matrix at x₀ = 0.12; each nucleus starts at its own x_min |
-| stop | the run ends when less than 0.1 % of the area is amorphous |
-
-### Free energy
+### 2 · Free energy of each phase
 
 <img align="right" src="docs/figures/free_energy_all_phases.png" width="45%">
 
-Each phase has a parabolic well (in J/mol):
+Each phase α has a parabolic Gibbs energy (in J/mol) around its own preferred composition x_min,α:
 
-<p align="center"><img src="docs/figures/equations/eq12.png" width="325"></p>
+<p align="center"><img src="docs/figures/equations/eq_454a86c4.png" width="628"></p>
 
 | phase | x_min | A (kJ/mol) | G₀ (kJ/mol) | G − G_amor at x₀ = 0.12 |
 |---|---|---|---|---|
@@ -163,6 +57,127 @@ Each phase has a parabolic well (in J/mol):
   a DFT-based free energy.
 
 <br clear="right">
+
+### 3 · Interpolation function
+
+Inside an interface several grains share a cell. Each one contributes with the weight
+
+<p align="center"><img src="docs/figures/equations/eq_e7f1aada.png" width="525"></p>
+
+h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
+
+### 4 · Total free energy
+
+The interface energy (obstacle potential) and the chemical energy from (1), weighted by (2):
+
+<p align="center"><img src="docs/figures/equations/eq_803e6cc0.png" width="724"></p>
+
+| symbol | meaning |
+|---|---|
+| first term | interface energy (gradient + obstacle potential) |
+| second term | chemical energy of each phase at its own composition x_α |
+| σᵢⱼ | interface energy between grains i and j (J/m²) |
+| η | interface width parameter: δ = 6 cells gives η = 3 nm |
+
+### 5 · KKS condition: one chemical potential
+
+F in (3) needs one composition per phase, x_α, but the grid stores only the cell composition x.
+KKS fixes the x_α with two conditions: they must average to x, and every phase must have the
+same chemical potential μ:
+
+<p align="center"><img src="docs/figures/equations/eq_5d18ae67.png" width="673"></p>
+
+In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
+
+### 6 · Solving (4) by Newton–Raphson
+
+(4) is non-linear in general, so in every interface cell the code solves it for
+**x** = (x₁, x₂, …) with a damped Newton–Raphson iteration (phase 1 is the reference):
+
+<p align="center"><img src="docs/figures/equations/eq_8996ddd9.png" width="745"></p>
+
+| solver setting | value |
+|---|---|
+| starting guess | the phase compositions of the previous time step |
+| linear solve | Gauss–Jordan with partial pivoting; each row of J scaled by its largest entry |
+| step limit | 10 % of x_α per iteration, so no composition jumps out of range |
+| convergence | max \|Δx_α\| < 10⁻⁸ (at most 500 iterations) |
+
+> [!NOTE]
+> For the parabolic wells of (1) the solution can be checked by hand, x_α = x_min,α + μ/(2A_α).
+> The analytical answers in [Validation](#validation) use this.
+
+### 7 · Driving force between two grains
+
+With the x_α from part 6, the chemical driving force between grain i and grain j is
+
+<p align="center"><img src="docs/figures/equations/eq_aa7ee09a.png" width="625"></p>
+
+the free-energy difference of the two phases at their own compositions, minus the energy needed to move
+solute between them (μ̄ = mean chemical potential of the two phases, per volume).
+If Δg_ij < 0, phase i is more stable and grain i grows into grain j.
+
+### 8 · Phase-field evolution
+
+Each pair of grains in a cell exchanges φ, driven by the interface energy from (3) and the chemical force (6):
+
+<p align="center"><img src="docs/figures/equations/eq_40a4585f.png" width="642"></p>
+
+| symbol | meaning |
+|---|---|
+| N | number of grains present in the cell |
+| δF_int/δφ | interface part: curvature and the obstacle potential |
+| M_ij | phase-field mobility, from the interface mobility m_ij (m⁴ J⁻¹ s⁻¹) |
+
+> [!NOTE]
+> When the two phases have different compositions, m is lowered so that the interface cannot move faster
+> than diffusion can bring or remove the solute it needs.
+
+### 9 · Diffusion
+
+Solute moves down the gradient of each phase's own composition x_α from part 6:
+
+<p align="center"><img src="docs/figures/equations/eq_883c403a.png" width="542"></p>
+
+The equation is written in flux form, so the total amount of solute is conserved.
+
+### 10 · One time step in the code
+
+```mermaid
+flowchart LR
+    A(["φ, x at t"]) --> B["① find the grains<br/>in each cell"]
+    B --> C["② KKS split<br/>Newton–Raphson"]
+    C --> D["③ phase-field<br/>update"]
+    D --> E["④ diffusion<br/>update"]
+    E --> F["⑤ rescale φ<br/>so Σφ = 1"]
+    F --> G(["φ, x at t + Δt"])
+```
+
+| | what the code does | equations |
+|:-:|---|:-:|
+| ① | lists the grains with φ > 10⁻⁴ in each cell and its neighbours (up to 16); cells with one grain are bulk | |
+| ② | splits x into the phase compositions x_α | (4), (5) |
+| ③ | computes the driving force and moves the interfaces | (6), (7) |
+| ④ | lets solute diffuse inside every phase | (8) |
+| ⑤ | keeps φ between 0 and 1 and rescales it so that Σᵢ φᵢ = 1 | |
+
+Both updates use explicit Euler in time and second-order central differences in space (5-point stencil
+in 2D, periodic boundaries), in double precision on the GPU. The time step is
+
+<p align="center"><img src="docs/figures/equations/eq_fa778bf7.png" width="583"></p>
+
+here set by diffusion.
+
+### Parameters
+
+| | |
+|---|---|
+| domain | 256 × 256 cells, Δx = 1 nm, periodic, T = 700 K |
+| interface | δ = 6 cells (η = 3 nm); σ = 0.40 (mono), 0.32 (orth), 0.31 (tetra) J/m² against amorphous, 0.635 J/m² crystal–crystal |
+| mobility | m = 1 × 10⁻¹⁷ m⁴/(J s) crystal–amorphous, 3.3 × 10⁻¹⁹ crystal–crystal |
+| diffusion | D = 5.5 × 10⁻¹⁷ m²/s in every phase |
+| start | amorphous matrix at x₀ = 0.12; each nucleus starts at its own x_min |
+| stop | the run ends when less than 0.1 % of the area is amorphous |
 
 ## Validation
 
@@ -379,7 +394,7 @@ above its own preferred 0.10, while mono ends at about 0.10.
 
 <img align="right" src="docs/figures/free_energy_all_phases.png" width="38%">
 
-Free energy for this step: all four phases (the full set in the [Free energy](#free-energy) table).
+Free energy for this step: all four phases (the full set in the [free-energy](#2--free-energy-of-each-phase) table).
 Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the weakest.
 
 <br clear="right">
