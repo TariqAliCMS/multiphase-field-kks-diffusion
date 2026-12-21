@@ -238,9 +238,6 @@ Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the
 
 - **No grain disappears:** the run stops as soon as the amorphous phase is gone, before coarsening begins.
 
-<p align="center"><img src="docs/figures/parabolic_bulk50_gb_motion.png" width="60%"></p>
-<p align="center"><em>Interface positions every 8 s, coloured by time, over the final phases.</em></p>
-
 ### Step 4: growth rate of one grain of each phase
 
 One disc (R₀ = 10 nm) of orth, mono or tetra in amorphous material at x₀ = 0.12, with the model
