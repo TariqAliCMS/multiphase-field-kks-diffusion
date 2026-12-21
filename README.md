@@ -359,8 +359,8 @@ H. B. Aaron, D. Fainstein, G. R. Kotler, *J. Appl. Phys.* **41**, 4404 (1970).
 In every run the box-average composition stays constant to five digits, and x stays between 0.038 and 0.185.
 
 **How each run starts.** The amorphous matrix is at x₀ = 0.12. Each nucleus is a disc placed by hand (Steps 1 and 2)
-or at random without overlap (Step 3), and starts at its own preferred composition x_min. The run then
-follows equations 3–5 with no further input until the amorphous phase is gone.
+or at random without overlap (Step 3); Step 4 uses one disc of each phase, and starts at its own preferred composition x_min. The run then
+follows equations 4–8 with no further input until the amorphous phase is gone.
 
 ### Step 1: one tetra grain
 
@@ -448,6 +448,43 @@ Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the
 <p align="center"><img src="docs/figures/parabolic_bulk50_gb_motion.png" width="60%"></p>
 <p align="center"><em>Interface positions every 8 s, coloured by time, over the final phases.</em></p>
 
+### Step 4: growth rate of one grain of each phase
+
+One disc (R₀ = 10 nm) of orth, mono or tetra in amorphous material at x₀ = 0.12, with the model
+parameters of the table in [Model](#parameters). The box is 512 × 512 × 2 nm, large enough that the
+matrix far from the grain stays at 0.12 during the run.
+
+<p align="center"><img src="docs/figures/single_grain_growth_rate.png" width="92%"></p>
+<p align="center"><em>Left: grain radius. Right: growth rate dR/dt.</em></p>
+
+| phase | R at 40 s | R at 100 s | R at 150 s | dR/dt, 0–20 s | dR/dt, 40–60 s | dR/dt, 120–140 s |
+|---|---|---|---|---|---|---|
+| orth | 61 nm | 143 nm | **211 nm** | 1.26 nm/s | 1.35 nm/s | **1.36 nm/s** |
+| mono | 64 nm | 136 nm | 194 nm | 1.38 nm/s | 1.24 nm/s | 1.14 nm/s |
+| tetra | 50 nm | 108 nm | 155 nm | 1.00 nm/s | 0.98 nm/s | 0.93 nm/s |
+
+**R grows almost linearly in time**, so the interface, not diffusion, sets the speed. The KKS driving
+force (equation 6) at the start is set by G₀, because the amorphous phase is at its minimum (μ = 0):
+mono −9.0, orth −6.5, tetra −6.0 kJ/mol. How it changes during growth depends on how much solute each
+phase has to exchange with the amorphous phase:
+
+| phase | x_min | exchange with the matrix | amorphous x at the interface, 120 s | driving force, 120 s |
+|---|---|---|---|---|
+| orth | 0.10 | small (0.02) | 0.128 | −6.2 kJ/mol |
+| mono | 0.05 | rejects 0.07 | 0.147 | −5.7 kJ/mol |
+| tetra | 0.17 | absorbs 0.05 | 0.102 | −4.4 kJ/mol |
+
+- **Mono** starts fastest (largest driving force) but slows down: the vacancies it rejects pile up in
+  front of it, raise the chemical potential of the amorphous phase there, and weaken the driving force
+  from −9.0 to −5.7 kJ/mol. Orth overtakes it after about 25 s.
+- **Orth** exchanges almost no solute, so its driving force hardly changes; its rate rises slightly as
+  the grain grows and the curvature term σ/R falls, and then stays constant at 1.36 nm/s.
+- **Tetra** is slowest: smallest driving force, and the vacancies it absorbs leave a depleted zone in
+  front of it that lowers the driving force further.
+
+The same ranking shows up in the 50-grain run (Step 3): orth and mono gain area relative to their share
+of nuclei, and tetra, the slowest grower, loses area.
+
 ## Code
 
 The source code is not publicly available. This repository contains the results, figures and data only.
@@ -457,7 +494,8 @@ Access to the code can be requested from the author.
 |---|---|
 | `docs/figures/` | all figures and GIFs shown above |
 | `results/parabolic/` | input parameters, run log and mid-plane fields (`slices.npz`) of the three runs |
-| `results/validation/` | validation summary (V1–V4) |
+| `results/validation/` | validation summary (V1–V3) and the disc-growth radius and composition data |
+| `results/single_grain/` | radius and composition data of the one-grain runs (Step 4) |
 
 ## Author
 
