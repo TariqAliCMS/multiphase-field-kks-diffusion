@@ -8,7 +8,7 @@
 A GPU (CUDA) multiphase-field solver in which every grain has its own order parameter and the
 composition is coupled to the phase fields through the Kim–Kim–Suzuki (KKS) model: each phase keeps
 its own composition, the interface keeps them in chemical equilibrium, and solute diffuses through
-every phase. The solver is first checked against three analytical solutions ([Validation](#validation)),
+every phase. The solver is first checked against four analytical solutions ([Validation](#validation)),
 then applied to an example: an amorphous oxide (Hf₀.₅Zr₀.₅O₂) crystallising into three competing
 crystal phases (**orthorhombic**, **tetragonal**, **monoclinic**) that take up different amounts of
 oxygen vacancies. As the grains grow they push vacancies out or pull them in, and the composition
@@ -181,7 +181,7 @@ here set by diffusion.
 
 ## Validation
 
-Before the crystallisation runs, the solver is tested on three problems whose answer is known
+Before the crystallisation runs, the solver is tested on four problems whose answer is known
 from theory. Each test uses one crystal (orth) and the amorphous phase, 2D, with parabolic free
 energies set in the input file (so the theory can be worked out by hand), and is run until it reaches
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
@@ -192,6 +192,7 @@ In every figure **black is the simulation and red is the analytical solution**.
 | **V1** flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
 | **V2** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
 | **V3** curvature flow | interface mobility | −3.9 % |
+| **V4** disc growth | growth rate and composition field when diffusion controls growth (5 supersaturations) | growth constant within 1.6 % |
 | all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
 
 **Wells used in the tests.** They are chosen so that every answer can be worked out by hand:
@@ -283,6 +284,92 @@ with m = 1 × 10⁻¹⁷ m⁴/(J s) and σ = 0.635 J/m². The simulation's m is 
 
 The area falls on a straight line as predicted; the small deficit comes from the 6-cell interface on a
 grain of radius 40 cells.
+
+<br clear="right">
+
+---
+
+### V4 · Growth of a disc controlled by diffusion
+
+<img align="right" src="docs/figures/validation_disc_growth_lambda.png" width="45%">
+
+**Setup.** An orth disc (R₀ = 10 nm) in a 256 × 256 × 2 nm amorphous box, run for 60 s at five
+supersaturations Ω = 0.10 … 0.30. The test wells have equal curvature and equal G₀
+(A = 1000 kJ/mol, G₀ = 0 for both), so the interface equilibrium is x_p = 0.10 (orth) and
+x_eq = 0.16 (amorphous). Two settings make the run match the assumptions of the theory:
+σ = 0.02 J/m², so that curvature barely shifts x_eq, and m = 10⁻¹⁵ m⁴/(J s), so that only diffusion
+limits the growth.
+
+**Supersaturation.** Ω is how far the matrix is from equilibrium, measured in units of the
+composition jump across the interface:
+
+<p align="center"><img src="docs/figures/equations/eq_d317ce3b.png" width="726"></p>
+
+Ω = 0: the matrix is already in equilibrium and nothing grows. The larger Ω, the steeper the
+gradient that carries the rejected solute away, and the faster the disc grows.
+
+<br clear="right">
+
+**Theory: derivation step by step** (Frank 1950). Assumptions: a sharp interface with local
+equilibrium (x = x_eq on the matrix side), uniform particle composition x_p, constant D, an infinite
+matrix, and a round disc.
+
+*Step 1 — diffusion in the matrix,* in polar coordinates (r > R):
+
+<p align="center"><img src="docs/figures/equations/eq_5d14fbdd.png" width="579"></p>
+
+*Step 2 — similarity variable.* With s = r²/(4Dt) and x(r, t) = f(s), the chain rule gives
+∂x/∂t = −(s/t) f′ and (D/r) ∂/∂r(r ∂x/∂r) = (1/t)(s f′)′, so the PDE becomes an ordinary
+differential equation:
+
+<p align="center"><img src="docs/figures/equations/eq_d63a1826.png" width="525"></p>
+
+E₁(∞) = 0, so the far-field condition is met automatically.
+
+*Step 3 — the interface position.* x(R) = x_eq must hold at every time, so s must be constant at
+the interface. That is only possible if R grows as √t:
+
+<p align="center"><img src="docs/figures/equations/eq_3f0ccd3a.png" width="485"></p>
+
+*Step 4 — solute balance at the moving interface.* Advancing by dR turns matrix at x_eq into particle
+at x_p; the excess (x_eq − x_p) must be carried away by diffusion:
+
+<p align="center"><img src="docs/figures/equations/eq_b0ecc538.png" width="683"></p>
+
+*Step 5 — result.* Substituting and cancelling D/R gives the equation for the growth constant λ:
+
+<p align="center"><img src="docs/figures/equations/eq_d02891c8.png" width="244"></p>
+
+It is solved numerically for λ at each Ω (red line in the figure). The simulation's λ comes from
+the slope of R² against t between 20 and 40 s: λ² = (dR²/dt)/D.
+
+**Result: growth constant.**
+
+| Ω | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
+|---|---|---|---|---|---|
+| λ simulation | 0.3749 | 0.5076 | 0.6376 | 0.7700 | 0.9084 |
+| λ analytical | 0.3692 | 0.4996 | 0.6286 | 0.7605 | 0.8982 |
+| difference | +1.5 % | +1.6 % | +1.4 % | +1.2 % | +1.1 % |
+
+<img align="right" src="docs/figures/validation_disc_growth_profiles.png" width="45%">
+
+**Result: composition field.** The concentration field of Step 2 is checked as well. At t = 30 s the
+simulated profiles (circles) lie on x(r, t) of Step 2 (lines, using the simulated R) for every Ω.
+The matrix side of the interface sits at 0.1598 – 0.1600 (theory 0.16), the orth inside at 0.100.
+The simulation starts from a 10 nm seed in a uniform matrix rather than from R = 0, so in absolute
+terms the disc is 4 – 6 % larger than λ√(Dt) at 40 s; this head start does not change the
+growth rate λ.
+
+<br clear="right">
+
+<img align="right" src="docs/figures/validation_disc_growth_shapes.png" width="45%">
+
+**Limit of the test.** Above Ω ≈ 0.3 the disc does not stay round: at Ω = 0.4 it turns square and
+at Ω = 0.5 it grows dendrite arms (the Mullins–Sekerka instability, helped by the small σ). The theory
+assumes a round disc, so these runs are not compared.
+
+*References:* F. C. Frank, *Proc. R. Soc. Lond. A* **201**, 586 (1950);
+H. B. Aaron, D. Fainstein, G. R. Kotler, *J. Appl. Phys.* **41**, 4404 (1970).
 
 <br clear="right">
 
