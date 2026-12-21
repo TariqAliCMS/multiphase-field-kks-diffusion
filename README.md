@@ -426,7 +426,7 @@ the slope of R² against t between 50 and 150 s: λ² = (dR²/dt)/D.
 | difference | −2.0 % | −0.9 % | −0.5 % | −0.2 % | +0.7 % |
 
 **Result: radius against time.** Theory predicts R² − R₀² = λ²Dt, a straight line through the origin
-with no free parameter. The simulated curves (solid) lie on these lines (dashed) for every Ω; at 150 s
+with no free parameter. The simulated points (black) lie on these lines (red) for every Ω; at 150 s
 R² − R₀² is within ±4 % of λ²Dt. The small seed and the large box matter here: a larger seed in a
 uniform matrix grows too fast in the first seconds (there is no depleted layer around it yet), and a
 small box fills up with rejected solute.
