@@ -417,13 +417,7 @@ at x_p; the excess (x_eq − x_p) must be carried away by diffusion:
 It is solved numerically for λ at each Ω (red line in the figure). The simulation's λ comes from
 the slope of R² against t between 50 and 150 s: λ² = (dR²/dt)/D.
 
-**Result: growth constant.**
-
-| Ω | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 |
-|---|---|---|---|---|---|
-| λ simulation | 0.3619 | 0.4951 | 0.6257 | 0.7592 | 0.9045 |
-| λ analytical | 0.3692 | 0.4996 | 0.6286 | 0.7605 | 0.8982 |
-| difference | −2.0 % | −0.9 % | −0.5 % | −0.2 % | +0.7 % |
+**Result: growth constant.** The simulated λ is within 2 % of the analytical value at every Ω (figure above).
 
 **Result: radius against time.** Theory predicts R² − R₀² = λ²Dt, a straight line through the origin
 with no free parameter. The simulated points (black) lie on these lines (red) for every Ω; at 150 s
