@@ -22,19 +22,14 @@ Red grains are enriched in vacancies (tetra), blue grains are depleted (mono), p
 
 ## Model
 
-The model is built up in order. Parts 1–4 define the energy, parts 5–6 split the composition
-between the phases, parts 7–9 move the interfaces and the solute, and part 10 shows how the code puts
+Every grain i has its own phase field φᵢ (1 inside the grain, 0 outside, Σᵢ φᵢ = 1 in every cell) and
+belongs to one phase α(i): orth, tetra, mono or amorphous. The composition x is the vacancy fraction.
+
+The model is built up in order. Parts 1–3 define the energy, parts 4–5 split the composition
+between the phases, parts 6–8 move the interfaces and the solute, and part 9 shows how the code puts
 them together in one time step.
 
-### 1 · Fields on the grid
-
-| field | meaning |
-|---|---|
-| **φᵢ(r, t)** | phase field of grain i: 1 inside the grain, 0 outside, between 0 and 1 in the interface; Σᵢ φᵢ = 1 in every cell |
-| **x(r, t)** | composition: the vacancy fraction |
-| **α(i)** | the phase grain i belongs to: orth, tetra, mono or amorphous |
-
-### 2 · Free energy of each phase
+### 1 · Free energy of each phase
 
 <img align="right" src="docs/figures/free_energy_all_phases.png" width="45%">
 
@@ -58,7 +53,7 @@ Each phase α has a parabolic Gibbs energy (in J/mol) around its own preferred c
 
 <br clear="right">
 
-### 3 · Interpolation function
+### 2 · Interpolation function
 
 Inside an interface several grains share a cell. Each one contributes with the weight
 
@@ -66,7 +61,7 @@ Inside an interface several grains share a cell. Each one contributes with the w
 
 h goes smoothly from h(0) = 0 to h(1) = 1 with zero slope at both ends.
 
-### 4 · Total free energy
+### 3 · Total free energy
 
 The interface energy (obstacle potential) and the chemical energy from (1), weighted by (2):
 
@@ -79,7 +74,7 @@ The interface energy (obstacle potential) and the chemical energy from (1), weig
 | σᵢⱼ | interface energy between grains i and j (J/m²) |
 | η | interface width parameter: δ = 6 cells gives η = 3 nm |
 
-### 5 · KKS condition: one chemical potential
+### 4 · KKS condition: one chemical potential
 
 F in (3) needs one composition per phase, x_α, but the grid stores only the cell composition x.
 KKS fixes the x_α with two conditions: they must average to x, and every phase must have the
@@ -89,7 +84,7 @@ same chemical potential μ:
 
 In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
 
-### 6 · Solving (4) by Newton–Raphson
+### 5 · Solving (4) by Newton–Raphson
 
 (4) is non-linear in general, so in every interface cell the code solves it for
 **x** = (x₁, x₂, …) with a damped Newton–Raphson iteration (phase 1 is the reference):
@@ -107,9 +102,9 @@ In bulk cells there is only one phase, so x_α = x and nothing has to be solved.
 > For the parabolic wells of (1) the solution can be checked by hand, x_α = x_min,α + μ/(2A_α).
 > The analytical answers in [Validation](#validation) use this.
 
-### 7 · Driving force between two grains
+### 6 · Driving force between two grains
 
-With the x_α from part 6, the chemical driving force between grain i and grain j is
+With the x_α from part 5, the chemical driving force between grain i and grain j is
 
 <p align="center"><img src="docs/figures/equations/eq_aa7ee09a.png" width="525"></p>
 
@@ -117,7 +112,7 @@ the free-energy difference of the two phases at their own compositions, minus th
 solute between them (μ̄ = mean chemical potential of the two phases, per volume).
 If Δg_ij < 0, phase i is more stable and grain i grows into grain j.
 
-### 8 · Phase-field evolution
+### 7 · Phase-field evolution
 
 Each pair of grains in a cell exchanges φ, driven by the interface energy from (3) and the chemical force (6):
 
@@ -133,15 +128,15 @@ Each pair of grains in a cell exchanges φ, driven by the interface energy from 
 > When the two phases have different compositions, m is lowered so that the interface cannot move faster
 > than diffusion can bring or remove the solute it needs.
 
-### 9 · Diffusion
+### 8 · Diffusion
 
-Solute moves down the gradient of each phase's own composition x_α from part 6:
+Solute moves down the gradient of each phase's own composition x_α from part 5:
 
 <p align="center"><img src="docs/figures/equations/eq_883c403a.png" width="455"></p>
 
 The equation is written in flux form, so the total amount of solute is conserved.
 
-### 10 · One time step in the code
+### 9 · One time step in the code
 
 ```mermaid
 flowchart LR
@@ -256,7 +251,7 @@ above its own preferred 0.10, while mono ends at about 0.10.
 
 <img align="right" src="docs/figures/free_energy_all_phases.png" width="38%">
 
-Free energy for this step: all four phases (the full set in the [free-energy](#2--free-energy-of-each-phase) table).
+Free energy for this step: all four phases (the full set in the [free-energy](#1--free-energy-of-each-phase) table).
 Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the weakest.
 
 <br clear="right">
