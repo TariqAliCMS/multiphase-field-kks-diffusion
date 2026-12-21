@@ -8,11 +8,11 @@
 A GPU (CUDA) multiphase-field solver in which every grain has its own order parameter and the
 composition is coupled to the phase fields through the Kim–Kim–Suzuki (KKS) model: each phase keeps
 its own composition, the interface keeps them in chemical equilibrium, and solute diffuses through
-every phase. The solver is first checked against three analytical solutions ([Validation](#validation)),
-then applied to an example: an amorphous oxide (Hf₀.₅Zr₀.₅O₂) crystallising into three competing
+every phase. It is applied to an amorphous oxide (Hf₀.₅Zr₀.₅O₂) crystallising into three competing
 crystal phases (**orthorhombic**, **tetragonal**, **monoclinic**) that take up different amounts of
-oxygen vacancies. As the grains grow they push vacancies out or pull them in, and the composition
-field records which phase grew where.
+oxygen vacancies ([Results](#results)). As the grains grow they push vacancies out or pull them in, and
+the composition field records which phase grew where. At the end, the solver is checked against three
+analytical solutions ([Validation](#validation)).
 
 <p align="center">
   <img src="docs/figures/parabolic_bulk50_2d.gif" width="92%">
@@ -179,9 +179,146 @@ here set by diffusion.
 | start | amorphous matrix at x₀ = 0.12; each nucleus starts at its own x_min |
 | stop | the run ends when less than 0.1 % of the area is amorphous |
 
+## Results
+
+| run | nuclei | amorphous gone at | half crystallised | final area |
+|---|---|---|---|---|
+| one tetra grain | 1 (R = 20 nm) | 170 s | 83 s | tetra 100 % |
+| orth + mono | 2 (R = 20 nm) | 100 s | 43 s | orth 50 %, mono 50 % |
+| **50 grains** | **49 (R = 5 nm)** | **32 s** | **10.6 s** | **orth 66 %, tetra 25 %, mono 10 %** |
+
+In every run the box-average composition stays constant to five digits, and x stays between 0.038 and 0.185.
+
+**How each run starts.** The amorphous matrix is at x₀ = 0.12. Each nucleus is a disc placed by hand (Steps 1 and 2)
+or at random without overlap (Step 3); Step 4 uses one disc of each phase, and starts at its own preferred composition x_min. The run then
+follows equations 4–8 with no further input until the amorphous phase is gone.
+
+### Step 1: one tetra grain
+
+<img align="right" src="docs/figures/free_energy_tetra_amor.png" width="38%">
+
+Free energy for this step: tetra and amorphous only. Tetra lies 4.50 kJ/mol below amorphous at x₀ = 0.12,
+and its minimum sits at a higher vacancy fraction (0.17).
+
+<br clear="right">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/figures/parabolic_sq2_tetra_2d.gif"></td>
+<td width="50%"><img src="docs/figures/parabolic_sq2_tetra_1d.gif"></td>
+</tr>
+<tr><td colspan="2" align="center"><em>Left: phase and composition maps. Right: φ and x along the horizontal centre line;
+the large markers are the interface grid points.</em></td></tr>
+</table>
+
+<p align="center"><img src="docs/figures/phase_comp_1d_times_sq2_tetra.png" width="62%"></p>
+<p align="center"><em>The same centre line at 0, 20, 40, 60 and 80 s: φ (solid) and x (dashed) from the grain centre outward.</em></p>
+
+<details>
+<summary><b>Interface at 82 s, grid point by grid point</b> (click to open)</summary>
+<p align="center"><img src="docs/figures/phase_comp_1d_sq2_tetra.png" width="80%"></p>
+</details>
+
+Tetra wants x = 0.17, more than the amorphous matrix holds (0.12). The grain pulls vacancies in from the
+amorphous region around it, leaving a depleted zone ahead of the front. Its core, which grew first, holds the most vacancies.
+
+<details>
+<summary><b>Interface positions over time</b> (click to open)</summary>
+<p align="center"><img src="docs/figures/parabolic_sq2_tetra_gb_motion.png" width="60%"></p>
+</details>
+
+### Step 2: orth and mono
+
+<img align="right" src="docs/figures/free_energy_orth_mono_amor.png" width="38%">
+
+Free energy for this step: orth, mono and amorphous. Both crystals lie about 6 kJ/mol below amorphous at x₀
+(orth −6.26, mono −6.06 kJ/mol). Orth's minimum (0.10) is close to x₀; mono's (0.05) is far below it.
+
+<br clear="right">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/figures/parabolic_sq3_orth_mono_2d.gif"></td>
+<td width="50%"><img src="docs/figures/parabolic_sq3_orth_mono_1d.gif"></td>
+</tr>
+</table>
+
+Mono wants x = 0.05 and pushes vacancies out, so an enriched (orange) layer builds up in front of it.
+Once the two grains meet, the orth grain takes up the vacancies mono rejects: it ends at x ≈ 0.14,
+above its own preferred 0.10, while mono ends at about 0.10.
+
+<details>
+<summary><b>Interface positions over time</b> (click to open)</summary>
+<p align="center"><img src="docs/figures/parabolic_sq3_orth_mono_gb_motion.png" width="60%"></p>
+</details>
+
+### Step 3: 50 grains
+
+<img align="right" src="docs/figures/free_energy_all_phases.png" width="38%">
+
+Free energy for this step: all four phases (the full set in the [free-energy](#2--free-energy-of-each-phase) table).
+Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the weakest.
+
+<br clear="right">
+
+<p align="center"><img src="docs/figures/parabolic_bulk50_kinetics.png" width="100%"></p>
+
+- **Crystallisation:** 6 % of the area is crystal at the start (the nuclei). Half the box has crystallised
+  at 10.6 s, 95 % at 23.4 s, and all of it at 32 s.
+- **Phase selection:** orth and mono win more area than their share of nuclei; tetra, with the weakest
+  driving force, loses area.
+
+  | phase | share of nuclei | share of final area |
+  |---|---|---|
+  | orth | 59 % | 66 % |
+  | tetra | 33 % | 25 % |
+  | mono | 8 % | 10 % |
+
+- **No grain disappears:** the run stops as soon as the amorphous phase is gone, before coarsening begins.
+
+<p align="center"><img src="docs/figures/parabolic_bulk50_gb_motion.png" width="60%"></p>
+<p align="center"><em>Interface positions every 8 s, coloured by time, over the final phases.</em></p>
+
+### Step 4: growth rate of one grain of each phase
+
+One disc (R₀ = 10 nm) of orth, mono or tetra in amorphous material at x₀ = 0.12, with the model
+parameters of the table in [Model](#parameters). The box is 512 × 512 × 2 nm, large enough that the
+matrix far from the grain stays at 0.12 during the run.
+
+<p align="center"><img src="docs/figures/single_grain_growth_rate.png" width="92%"></p>
+<p align="center"><em>Left: grain radius. Right: growth rate dR/dt.</em></p>
+
+| phase | R at 40 s | R at 100 s | R at 150 s | dR/dt, 0–20 s | dR/dt, 40–60 s | dR/dt, 120–140 s |
+|---|---|---|---|---|---|---|
+| orth | 61 nm | 143 nm | **211 nm** | 1.26 nm/s | 1.35 nm/s | **1.36 nm/s** |
+| mono | 64 nm | 136 nm | 194 nm | 1.38 nm/s | 1.24 nm/s | 1.14 nm/s |
+| tetra | 50 nm | 108 nm | 155 nm | 1.00 nm/s | 0.98 nm/s | 0.93 nm/s |
+
+**R grows almost linearly in time**, so the interface, not diffusion, sets the speed. The KKS driving
+force (equation 6) at the start is set by G₀, because the amorphous phase is at its minimum (μ = 0):
+mono −9.0, orth −6.5, tetra −6.0 kJ/mol. How it changes during growth depends on how much solute each
+phase has to exchange with the amorphous phase:
+
+| phase | x_min | exchange with the matrix | amorphous x at the interface, 120 s | driving force, 120 s |
+|---|---|---|---|---|
+| orth | 0.10 | small (0.02) | 0.128 | −6.2 kJ/mol |
+| mono | 0.05 | rejects 0.07 | 0.147 | −5.7 kJ/mol |
+| tetra | 0.17 | absorbs 0.05 | 0.102 | −4.4 kJ/mol |
+
+- **Mono** starts fastest (largest driving force) but slows down: the vacancies it rejects pile up in
+  front of it, raise the chemical potential of the amorphous phase there, and weaken the driving force
+  from −9.0 to −5.7 kJ/mol. Orth overtakes it after about 25 s.
+- **Orth** exchanges almost no solute, so its driving force hardly changes; its rate rises slightly as
+  the grain grows and the curvature term σ/R falls, and then stays constant at 1.36 nm/s.
+- **Tetra** is slowest: smallest driving force, and the vacancies it absorbs leave a depleted zone in
+  front of it that lowers the driving force further.
+
+The same ranking shows up in the 50-grain run (Step 3): orth and mono gain area relative to their share
+of nuclei, and tetra, the slowest grower, loses area.
+
 ## Validation
 
-Before the crystallisation runs, the solver is tested on three problems whose answer is known
+The solver is tested on three problems whose answer is known
 from theory. Each test uses one crystal (orth) and the amorphous phase, 2D, with parabolic free
 energies set in the input file (so the theory can be worked out by hand), and is run until it reaches
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
@@ -337,153 +474,16 @@ small box fills up with rejected solute.
 **Result: compositions.** The matrix side of the interface sits at 0.1592 – 0.1598 (theory 0.16) and
 the orth inside at 0.100. Solute is conserved to 2 × 10⁻⁷.
 
-<img align="right" src="docs/figures/validation_disc_growth_shapes.png" width="45%">
+**Limit of the test.** Above Ω ≈ 0.3 the disc does not stay round (256 × 256 box, R₀ = 10 nm, first 40 s):
+at Ω = 0.4 it turns square and at Ω = 0.5 it grows dendrite arms (the Mullins–Sekerka instability, helped
+by the small σ). The theory assumes a round disc, so these runs are not compared.
 
-**Limit of the test.** Above Ω ≈ 0.3 the disc does not stay round (256 × 256 box, t = 20 s): at Ω = 0.4 it turns square and
-at Ω = 0.5 it grows dendrite arms (the Mullins–Sekerka instability, helped by the small σ). The theory
-assumes a round disc, so these runs are not compared.
+<p align="center"><img src="docs/figures/validation_disc_growth_shapes.gif" width="92%"></p>
 
 *References:* F. C. Frank, *Proc. R. Soc. Lond. A* **201**, 586 (1950);
 H. B. Aaron, D. Fainstein, G. R. Kotler, *J. Appl. Phys.* **41**, 4404 (1970).
 
 <br clear="right">
-
-## Results
-
-| run | nuclei | amorphous gone at | half crystallised | final area |
-|---|---|---|---|---|
-| one tetra grain | 1 (R = 20 nm) | 170 s | 83 s | tetra 100 % |
-| orth + mono | 2 (R = 20 nm) | 100 s | 43 s | orth 50 %, mono 50 % |
-| **50 grains** | **49 (R = 5 nm)** | **32 s** | **10.6 s** | **orth 66 %, tetra 25 %, mono 10 %** |
-
-In every run the box-average composition stays constant to five digits, and x stays between 0.038 and 0.185.
-
-**How each run starts.** The amorphous matrix is at x₀ = 0.12. Each nucleus is a disc placed by hand (Steps 1 and 2)
-or at random without overlap (Step 3); Step 4 uses one disc of each phase, and starts at its own preferred composition x_min. The run then
-follows equations 4–8 with no further input until the amorphous phase is gone.
-
-### Step 1: one tetra grain
-
-<img align="right" src="docs/figures/free_energy_tetra_amor.png" width="38%">
-
-Free energy for this step: tetra and amorphous only. Tetra lies 4.50 kJ/mol below amorphous at x₀ = 0.12,
-and its minimum sits at a higher vacancy fraction (0.17).
-
-<br clear="right">
-
-<table>
-<tr>
-<td width="50%"><img src="docs/figures/parabolic_sq2_tetra_2d.gif"></td>
-<td width="50%"><img src="docs/figures/parabolic_sq2_tetra_1d.gif"></td>
-</tr>
-<tr><td colspan="2" align="center"><em>Left: phase and composition maps. Right: φ and x along the horizontal centre line;
-the large markers are the interface grid points.</em></td></tr>
-</table>
-
-<p align="center"><img src="docs/figures/phase_comp_1d_times_sq2_tetra.png" width="62%"></p>
-<p align="center"><em>The same centre line at 0, 20, 40, 60 and 80 s: φ (solid) and x (dashed) from the grain centre outward.</em></p>
-
-<details>
-<summary><b>Interface at 82 s, grid point by grid point</b> (click to open)</summary>
-<p align="center"><img src="docs/figures/phase_comp_1d_sq2_tetra.png" width="80%"></p>
-</details>
-
-Tetra wants x = 0.17, more than the amorphous matrix holds (0.12). The grain pulls vacancies in from the
-amorphous region around it, leaving a depleted zone ahead of the front. Its core, which grew first, holds the most vacancies.
-
-<details>
-<summary><b>Interface positions over time</b> (click to open)</summary>
-<p align="center"><img src="docs/figures/parabolic_sq2_tetra_gb_motion.png" width="60%"></p>
-</details>
-
-### Step 2: orth and mono
-
-<img align="right" src="docs/figures/free_energy_orth_mono_amor.png" width="38%">
-
-Free energy for this step: orth, mono and amorphous. Both crystals lie about 6 kJ/mol below amorphous at x₀
-(orth −6.26, mono −6.06 kJ/mol). Orth's minimum (0.10) is close to x₀; mono's (0.05) is far below it.
-
-<br clear="right">
-
-<table>
-<tr>
-<td width="50%"><img src="docs/figures/parabolic_sq3_orth_mono_2d.gif"></td>
-<td width="50%"><img src="docs/figures/parabolic_sq3_orth_mono_1d.gif"></td>
-</tr>
-</table>
-
-Mono wants x = 0.05 and pushes vacancies out, so an enriched (orange) layer builds up in front of it.
-Once the two grains meet, the orth grain takes up the vacancies mono rejects: it ends at x ≈ 0.14,
-above its own preferred 0.10, while mono ends at about 0.10.
-
-<details>
-<summary><b>Interface positions over time</b> (click to open)</summary>
-<p align="center"><img src="docs/figures/parabolic_sq3_orth_mono_gb_motion.png" width="60%"></p>
-</details>
-
-### Step 3: 50 grains
-
-<img align="right" src="docs/figures/free_energy_all_phases.png" width="38%">
-
-Free energy for this step: all four phases (the full set in the [free-energy](#2--free-energy-of-each-phase) table).
-Orth and mono have the largest driving forces; tetra, at −4.50 kJ/mol, has the weakest.
-
-<br clear="right">
-
-<p align="center"><img src="docs/figures/parabolic_bulk50_kinetics.png" width="100%"></p>
-
-- **Crystallisation:** 6 % of the area is crystal at the start (the nuclei). Half the box has crystallised
-  at 10.6 s, 95 % at 23.4 s, and all of it at 32 s.
-- **Phase selection:** orth and mono win more area than their share of nuclei; tetra, with the weakest
-  driving force, loses area.
-
-  | phase | share of nuclei | share of final area |
-  |---|---|---|
-  | orth | 59 % | 66 % |
-  | tetra | 33 % | 25 % |
-  | mono | 8 % | 10 % |
-
-- **No grain disappears:** the run stops as soon as the amorphous phase is gone, before coarsening begins.
-
-<p align="center"><img src="docs/figures/parabolic_bulk50_gb_motion.png" width="60%"></p>
-<p align="center"><em>Interface positions every 8 s, coloured by time, over the final phases.</em></p>
-
-### Step 4: growth rate of one grain of each phase
-
-One disc (R₀ = 10 nm) of orth, mono or tetra in amorphous material at x₀ = 0.12, with the model
-parameters of the table in [Model](#parameters). The box is 512 × 512 × 2 nm, large enough that the
-matrix far from the grain stays at 0.12 during the run.
-
-<p align="center"><img src="docs/figures/single_grain_growth_rate.png" width="92%"></p>
-<p align="center"><em>Left: grain radius. Right: growth rate dR/dt.</em></p>
-
-| phase | R at 40 s | R at 100 s | R at 150 s | dR/dt, 0–20 s | dR/dt, 40–60 s | dR/dt, 120–140 s |
-|---|---|---|---|---|---|---|
-| orth | 61 nm | 143 nm | **211 nm** | 1.26 nm/s | 1.35 nm/s | **1.36 nm/s** |
-| mono | 64 nm | 136 nm | 194 nm | 1.38 nm/s | 1.24 nm/s | 1.14 nm/s |
-| tetra | 50 nm | 108 nm | 155 nm | 1.00 nm/s | 0.98 nm/s | 0.93 nm/s |
-
-**R grows almost linearly in time**, so the interface, not diffusion, sets the speed. The KKS driving
-force (equation 6) at the start is set by G₀, because the amorphous phase is at its minimum (μ = 0):
-mono −9.0, orth −6.5, tetra −6.0 kJ/mol. How it changes during growth depends on how much solute each
-phase has to exchange with the amorphous phase:
-
-| phase | x_min | exchange with the matrix | amorphous x at the interface, 120 s | driving force, 120 s |
-|---|---|---|---|---|
-| orth | 0.10 | small (0.02) | 0.128 | −6.2 kJ/mol |
-| mono | 0.05 | rejects 0.07 | 0.147 | −5.7 kJ/mol |
-| tetra | 0.17 | absorbs 0.05 | 0.102 | −4.4 kJ/mol |
-
-- **Mono** starts fastest (largest driving force) but slows down: the vacancies it rejects pile up in
-  front of it, raise the chemical potential of the amorphous phase there, and weaken the driving force
-  from −9.0 to −5.7 kJ/mol. Orth overtakes it after about 25 s.
-- **Orth** exchanges almost no solute, so its driving force hardly changes; its rate rises slightly as
-  the grain grows and the curvature term σ/R falls, and then stays constant at 1.36 nm/s.
-- **Tetra** is slowest: smallest driving force, and the vacancies it absorbs leave a depleted zone in
-  front of it that lowers the driving force further.
-
-The same ranking shows up in the 50-grain run (Step 3): orth and mono gain area relative to their share
-of nuclei, and tetra, the slowest grower, loses area.
 
 ## Code
 
