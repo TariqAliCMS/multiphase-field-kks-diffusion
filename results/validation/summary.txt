@@ -1,24 +1,18 @@
-V1 flat interface (orth slab in amorphous, 256 x 8)
-   common tangent  mu = 5071.4 J/mol
-   orth  composition  sim 0.10383   analytical 0.10423   diff -3.97e-04
-   amor  composition  sim 0.16230   analytical 0.16254   diff -2.39e-04
-   slab width (cells) sim 166.03   lever 167.54   diff -0.90 %
-V2 Gibbs-Thomson (orth disc in amorphous, closed box)
+V1 Gibbs-Thomson (orth disc in amorphous, closed box)
    R = 17.06 nm (dR last interval +0.000): mu disc    -7614  matrix    -7614  analytical    -7725 J/mol  (matrix diff -0.9 % of the shift)
    R = 24.01 nm (dR last interval +0.000): mu disc    -3934  matrix    -3934  analytical    -4115 J/mol  (matrix diff -2.0 % of the shift)
    R = 30.26 nm (dR last interval +0.000): mu disc    -2125  matrix    -2126  analytical    -2254 J/mol  (matrix diff -1.8 % of the shift)
    R = 38.03 nm (dR last interval -0.000): mu disc     -648  matrix     -648  analytical     -782 J/mol  (matrix diff -2.3 % of the shift)
-V3 curvature-driven shrinkage (orth grain in orth grain)
+V2 curvature-driven shrinkage (orth grain in orth grain)
    mobility  sim 9.6089e-18   input emob 1.0000e-17   diff -3.91 %
 Solute conservation (max relative drift of the mean composition):
-   V1                       1.88e-06
-   v2_gibbs_thomson_R17     1.33e-06
-   v2_gibbs_thomson_R24     1.85e-06
-   v2_gibbs_thomson_R30     2.30e-06
-   v2_gibbs_thomson_R38     1.72e-06
-   V3                       0.00e+00
+   v1_gibbs_thomson_R17     1.33e-06
+   v1_gibbs_thomson_R24     1.85e-06
+   v1_gibbs_thomson_R30     2.30e-06
+   v1_gibbs_thomson_R38     1.72e-06
+   V2                       0.00e+00
 
-V4 disc growth controlled by diffusion (orth disc R0 = 5 nm in amorphous, 512 x 512 x 2, 150 s, x_p = 0.10, x_eq = 0.16)
+V3 disc growth controlled by diffusion (orth disc R0 = 5 nm in amorphous, 512 x 512 x 2, 150 s, x_p = 0.10, x_eq = 0.16)
    lambda from slope of R^2 vs t, 50-150 s; analytical: Omega = (l^2/4) exp(l^2/4) E1(l^2/4)
    Omega 0.10  sim 0.3619  analytical 0.3692  diff -2.0 %
    Omega 0.15  sim 0.4951  analytical 0.4996  diff -0.9 %

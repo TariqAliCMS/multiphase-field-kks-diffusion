@@ -8,7 +8,7 @@
 A GPU (CUDA) multiphase-field solver in which every grain has its own order parameter and the
 composition is coupled to the phase fields through the Kim–Kim–Suzuki (KKS) model: each phase keeps
 its own composition, the interface keeps them in chemical equilibrium, and solute diffuses through
-every phase. The solver is first checked against four analytical solutions ([Validation](#validation)),
+every phase. The solver is first checked against three analytical solutions ([Validation](#validation)),
 then applied to an example: an amorphous oxide (Hf₀.₅Zr₀.₅O₂) crystallising into three competing
 crystal phases (**orthorhombic**, **tetragonal**, **monoclinic**) that take up different amounts of
 oxygen vacancies. As the grains grow they push vacancies out or pull them in, and the composition
@@ -181,7 +181,7 @@ here set by diffusion.
 
 ## Validation
 
-Before the crystallisation runs, the solver is tested on four problems whose answer is known
+Before the crystallisation runs, the solver is tested on three problems whose answer is known
 from theory. Each test uses one crystal (orth) and the amorphous phase, 2D, with parabolic free
 energies set in the input file (so the theory can be worked out by hand), and is run until it reaches
 the state the theory describes. The numbers are collected in [`results/validation/summary.txt`](results/validation/summary.txt).
@@ -189,10 +189,9 @@ In every figure **black is the simulation and red is the analytical solution**.
 
 | test | what is checked | simulation vs analytical |
 |---|---|---|
-| **V1** flat interface | equilibrium compositions and amount of each phase | compositions within 4 × 10⁻⁴, slab width −0.9 % |
-| **V2** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
-| **V3** curvature flow | interface mobility | −3.9 % |
-| **V4** disc growth | growth rate and composition field when diffusion controls growth (5 supersaturations) | growth constant within 2 %; R² − R₀² within 4 % |
+| **V1** curved interface | Gibbs–Thomson shift of the chemical potential | 0.9–2.3 % of the shift (4 radii) |
+| **V2** curvature flow | interface mobility | −3.9 % |
+| **V3** disc growth | growth rate and composition field when diffusion controls growth (5 supersaturations) | growth constant within 2 %; R² − R₀² within 4 % |
 | all | total amount of solute | constant to 2.3 × 10⁻⁶ or better |
 
 **Wells used in the tests.** They are chosen so that every answer can be worked out by hand:
@@ -209,31 +208,7 @@ Two results are used throughout: the composition of a parabolic phase at chemica
 
 ---
 
-### V1 · Flat interface at equilibrium
-
-<img align="right" src="docs/figures/validation_v1_flat_equilibrium.png" width="45%">
-
-**Setup.** An orth slab (green) between two amorphous regions (grey), quasi-1D. Both phases start at the
-"wrong" compositions (grey dotted line); vacancies diffuse and the interfaces move until nothing changes.
-
-**Theory.** The common tangent gives the two compositions; conserving solute (the **lever rule**) gives
-how much of each phase forms:
-
-<p align="center"><img src="docs/figures/equations/eq_72f01512.png" width="546"></p>
-
-**Result** (after 1500 s, when nothing changes any more):
-
-| | simulation | analytical | difference |
-|---|---|---|---|
-| x orth | 0.1038 | 0.1042 | −4 × 10⁻⁴ |
-| x amorphous | 0.1623 | 0.1625 | −2 × 10⁻⁴ |
-| slab width | 166.0 cells | 167.5 cells | −0.9 % |
-
-<br clear="right">
-
----
-
-### V2 · Curved interface: Gibbs–Thomson
+### V1 · Curved interface: Gibbs–Thomson
 
 <img align="right" src="docs/figures/validation_v3_gibbs_thomson.png" width="45%">
 
@@ -246,7 +221,7 @@ shifted by the curvature term (2D disc, one curvature 1/R, σ = 0.3219 J/m²):
 
 <p align="center"><img src="docs/figures/equations/eq_3c936ffd.png" width="572"></p>
 
-Solving it for μ at each radius gives the red line; for R → ∞ it returns the flat value of V1.
+Solving it for μ at each radius gives the red line; for R → ∞ it returns the flat-interface common tangent (μ = 5071 J/mol).
 **Filled circles:** μ from the amorphous matrix far from the disc. **Open squares:** μ from the disc centre.
 
 **Result.** The disc and the matrix give the same μ (to 1 J/mol), as equilibrium requires:
@@ -262,7 +237,7 @@ Solving it for μ at each radius gives the red line; for R → ∞ it returns th
 
 ---
 
-### V3 · Curvature flow
+### V2 · Curvature flow
 
 <img align="right" src="docs/figures/validation_v4_curvature_shrinkage.png" width="45%">
 
@@ -289,7 +264,7 @@ grain of radius 40 cells.
 
 ---
 
-### V4 · Growth of a disc controlled by diffusion
+### V3 · Growth of a disc controlled by diffusion
 
 <img align="right" src="docs/figures/validation_disc_growth_lambda.png" width="45%">
 
