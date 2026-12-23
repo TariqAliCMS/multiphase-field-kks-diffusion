@@ -1,0 +1,5 @@
+run,case,orth_pct,tetra_pct,mono_pct,final_step
+orth_mono,without_elasticity,50.0,0.0,50.0,82500
+orth_mono,with_elasticity,80.4,0.0,19.5,99000
+bulk50,without_elasticity,65.7,24.6,9.6,26400
+bulk50,with_elasticity,70.3,24.9,4.7,26400

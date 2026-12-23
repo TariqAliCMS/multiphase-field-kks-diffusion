@@ -267,6 +267,30 @@ little, mono (0.05) rejects about 0.07, and tetra (0.17) absorbs about 0.05 (c).
 The same ranking shows up in the 50-grain run (Step 3): orth and mono gain area relative to their share
 of nuclei, and tetra, the slowest grower, loses area.
 
+### Step 5: effect of elasticity
+
+The orth + mono run (Step 2) and the 50-grain run (Step 3) were repeated with elasticity switched on:
+each phase has its own anisotropic stiffness tensor and a dilatational misfit strain relative to the
+amorphous phase: mono +1.38 %, orth +0.08 %, tetra −0.24 %. Both pairs of runs are shown at the
+moment the amorphous phase is gone, so they are compared at the same stage.
+
+<p align="center"><img src="docs/figures/elastic_effect_final_phases.png" width="85%"></p>
+<p align="center"><em>Final phases without (left) and with (right) elasticity. Top: orth + mono. Bottom: 50 grains.</em></p>
+
+- **Elasticity works against mono.** In the orth + mono run mono drops from 50 % to 20 % of the area and
+  is left as a lens-shaped grain; in the 50-grain run it halves, from 10 % to 5 %.
+- **Orth takes the area mono loses:** 50 → 80 % and 66 → 70 %. Tetra is unchanged at 25 %.
+- **Why:** mono has by far the largest misfit with the amorphous matrix (+1.38 %, against +0.08 % for
+  orth), so its growth costs the most elastic energy, and that cost offsets part of its larger chemical
+  driving force.
+- The numbers are in [`results/elasticity/phase_fractions.csv`](results/elasticity/phase_fractions.csv).
+
+*Note:* the elastic runs were made with the code version just before the last change to the KKS solve
+(the composition is now solved in every cell where a second grain is present). Without elasticity the
+two versions differ in 0.05 % of the cells, far less than the effect of elasticity. The elastic solver
+has not yet been checked against an analytical solution, so these results show the trend, not final
+numbers.
+
 ## Validation
 
 The solver is tested on three problems whose answer is known
@@ -441,6 +465,7 @@ Access to the code can be requested from the author.
 | `results/parabolic/` | input parameters, run log and mid-plane fields (`slices.npz`) of the three runs |
 | `results/validation/` | validation summary (V1–V3) and the disc-growth radius and composition data |
 | `results/single_grain/` | radius and composition data of the one-grain runs (Step 4) |
+| `results/elasticity/` | final phase fractions with and without elasticity (Step 5) |
 
 ## Author
 
