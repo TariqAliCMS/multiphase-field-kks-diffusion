@@ -274,8 +274,8 @@ anisotropic stiffness tensor and a dilatational misfit strain relative to the am
 mono +1.38 %, orth +0.08 %, tetra −0.24 %. Both runs are shown at the moment the amorphous phase is
 gone, so they are compared at the same stage.
 
-<p align="center"><img src="docs/figures/elastic_effect_bulk50.png" width="92%"></p>
-<p align="center"><em>Final phases of the 50-grain run without (left) and with (right) elasticity.</em></p>
+<p align="center"><img src="docs/figures/elastic_effect_bulk50_pie.png" width="80%"></p>
+<p align="center"><em>Final phases of the 50-grain run without (left) and with (right) elasticity; the pie charts give the area fraction of each phase.</em></p>
 
 - **Elasticity works against mono:** its share of the area halves, from 10 % to 5 %, and every mono
   grain ends up smaller.
